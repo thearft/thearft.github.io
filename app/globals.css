@@ -1,48 +1,271 @@
 @import "tailwindcss";
 
-/* Design tokens from the Claude Design handoff (docs/design/) —
-   ice + copper on cold charcoal: refrigerant and pipework. */
-@theme {
-  --color-ink: #0c1013; /* base background */
-  --color-panel: #0f1519; /* systems band */
-  --color-night: #0b0f12; /* text on ice */
-  --color-cream: #eae6df; /* primary text */
-  --color-body: #a9b3ba; /* body text */
-  --color-quote: #d8dee1; /* epigraph */
-  --color-emph: #dce1e4; /* in-paragraph emphasis */
-  --color-plate: #cfe3ec; /* nameplate values */
-  --color-steel: #8d99a1; /* secondary text */
-  --color-steel-dim: #7a8790; /* labels */
-  --color-mist: #79868e; /* muted display line */
-  --color-ice: #a9d7e8; /* primary accent — the refrigerant */
-  --color-ice-bright: #c6e7f2;
-  --color-copper: #b87b5e; /* secondary accent — the tubing */
-  --color-copper-soft: #c98f6b;
-  --color-copper-warm: #d9a07e;
+/* ═══════════════════════════════════════════════════════════════════════
+   THREE SKINS — from the Claude Design handoff (docs/design/).
 
+   One semantic token set, three sets of values. Everything downstream
+   ("bg-bg", "text-body", ".rule-b", "font-label") is skin-agnostic; the
+   skin is chosen by [data-skin] on <html>, set before first paint by the
+   bootstrap in app/layout.tsx.
+
+   INSTRUMENT — ice + copper on cold charcoal. Refrigerant and pipework.
+   CYBER      — cyan + magenta on near-black. Terminal, HUD, scanlines.
+   PIXEL      — cream + orange on slate. 3px slabs, hard shadows, RPG.
+
+   Every text token below is verified WCAG AA (>=4.5:1) against the *lightest*
+   surface it can land on — page, card, panel or band — not just the page
+   background. Three artboard values failed that test and were lifted in-hue
+   until they passed; each is marked AA-LIFT.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@theme static {
+  /* ——— Surfaces ——— */
+  --color-bg: #0d1114;
+  --color-surface: #0f1417;
+  --color-surface-2: #141a1d;
+  --color-band: #0b1013;
+  --color-on-accent: #0d1114;
+
+  /* ——— Text ——— */
+  --color-fg: #edeae4;
+  --color-body: #b9c2c6;
+  --color-muted: #9aa5aa;
+  --color-dim: #78858a; /* AA-LIFT from #6E7A7F — 4.62:1 on the lightest surface */
+  --color-quote: #c9d2d6;
+
+  /* ——— Accents ——— */
+  --color-accent: #a9d8e6; /* ice — the refrigerant */
+  --color-accent-hi: #c6e7f1;
+  --color-accent-2: #b87333; /* copper — the tubing */
+  --color-accent-3: #b87333;
+  --color-ok: #a9d8e6;
+
+  /* ——— Rules ——— */
+  --color-rule: rgba(237, 234, 228, 0.1);
+  --color-rule-strong: rgba(237, 234, 228, 0.16);
+
+  /* ——— Type ——— */
   --font-display: var(--font-newsreader), Georgia, serif;
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-body: var(--font-geist-sans), system-ui, sans-serif;
+  --font-label: var(--font-plex-mono), ui-monospace, monospace;
+  /* The hadith is always in the serif, in every skin. */
+  --font-quote: var(--font-newsreader), Georgia, serif;
 
-  /* Engraved-metal plate */
+  --tracking-label: 0.22em;
+
+  --container-page: 1360px;
+
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.03);
   --shadow-plate:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-    0 18px 40px -30px rgba(0, 0, 0, 0.85);
+    inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 60px rgba(0, 0, 0, 0.45);
   --shadow-plate-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-    0 22px 55px -30px rgba(89, 155, 180, 0.28);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 26px 70px rgba(89, 155, 180, 0.2);
 
-  --animate-pulse-soft: pulse-soft 2.2s ease-in-out infinite;
+  --radius-skin: 2px;
 
-  @keyframes pulse-soft {
+  --animate-blink: blink 1.1s steps(1) infinite;
+  --animate-drift: drift 9s linear infinite;
+
+  @keyframes blink {
     0%,
-    100% {
+    49% {
       opacity: 1;
     }
-    50% {
-      opacity: 0.3;
+    50%,
+    100% {
+      opacity: 0;
     }
   }
+  @keyframes drift {
+    from {
+      background-position: 0 0;
+    }
+    to {
+      background-position: 0 -400px;
+    }
+  }
+}
+
+
+/* The skin-switch transition. Driven by inline styles in
+   components/skin-switcher.tsx, so these live outside @theme — Tailwind only
+   emits @theme keyframes that a used --animate-* references, and would
+   otherwise drop them silently. */
+@keyframes tear {
+  0% {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  20% {
+    clip-path: inset(0 0 62% 0);
+    transform: translateX(-14px);
+  }
+  34% {
+    clip-path: inset(38% 0 34% 0);
+    transform: translateX(18px);
+  }
+  48% {
+    clip-path: inset(66% 0 8% 0);
+    transform: translateX(-9px);
+  }
+  62% {
+    clip-path: inset(12% 0 70% 0);
+    transform: translateX(6px);
+  }
+  78% {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 0;
+  }
+}
+@keyframes sweep {
+  from {
+    transform: translateY(-110%);
+  }
+  to {
+    transform: translateY(110%);
+  }
+}
+@keyframes rgbshift {
+  0% {
+    text-shadow: none;
+  }
+  30% {
+    text-shadow:
+      -3px 0 #ff2e88,
+      3px 0 #00e5ff;
+  }
+  60% {
+    text-shadow:
+      3px 0 #ff2e88,
+      -3px 0 #00e5ff;
+  }
+  100% {
+    text-shadow: none;
+  }
+}
+
+/* Non-utility tokens: consumed through var() in component classes below. */
+:root {
+  --rule-w: 1px;
+  --gutter: clamp(20px, 4vw, 40px);
+  --label-size: 10.5px;
+  --label-size-sm: 9.5px;
+  --h1-size: clamp(38px, 5.2vw, 72px);
+  --h1-weight: 300;
+  --h1-lh: 1.02;
+  --h1-tracking: -0.025em;
+  --h2-size: clamp(27px, 3vw, 36px);
+  --h3-size: 26px;
+  --heading-transform: none;
+  --body-size: 16.5px;
+  --body-lh: 1.75;
+  --card-lift: none;
+  --focus-ring: var(--color-accent);
+}
+
+/* ─────────────────────── SKIN 02 · CYBER ─────────────────────── */
+html[data-skin="cyber"] {
+  --color-bg: #06070c;
+  --color-surface: #0b0f18;
+  --color-surface-2: #0e1420;
+  --color-band: #0d0810;
+  --color-on-accent: #06070c;
+
+  --color-fg: #f2f7ff;
+  --color-body: #b4c4d8;
+  --color-muted: #8fa0b6;
+  --color-dim: #6c819a; /* AA-LIFT from #4E5E72 — 4.60:1 on the lightest surface */
+  --color-quote: #f2f7ff;
+
+  --color-accent: #00e5ff;
+  --color-accent-hi: #7cf2ff;
+  --color-accent-2: #ff2e88;
+  --color-accent-3: #f5ff57;
+  --color-ok: #00e5ff;
+
+  --color-rule: rgba(0, 229, 255, 0.22);
+  --color-rule-strong: rgba(255, 46, 136, 0.35);
+
+  --font-display: var(--font-geist-mono), ui-monospace, monospace;
+  --font-body: var(--font-geist-mono), ui-monospace, monospace;
+  --font-label: var(--font-geist-mono), ui-monospace, monospace;
+
+  --tracking-label: 0.2em;
+  --container-page: 1440px;
+  --radius-skin: 0px;
+  --shadow-card: none;
+  --shadow-plate: none;
+  --shadow-plate-hover: 0 0 0 1px rgba(0, 229, 255, 0.35);
+
+  --rule-w: 1px;
+  --gutter: clamp(16px, 3vw, 28px);
+  --label-size: 10px;
+  --label-size-sm: 9.5px;
+  --h1-size: clamp(26px, 3.4vw, 52px);
+  --h1-weight: 500;
+  --h1-lh: 1.06;
+  --h1-tracking: -0.02em;
+  --h2-size: clamp(20px, 2.2vw, 28px);
+  --h3-size: 17px;
+  --heading-transform: uppercase;
+  --body-size: 13.5px;
+  --body-lh: 1.85;
+}
+
+/* ─────────────────────── SKIN 03 · PIXEL ─────────────────────── */
+html[data-skin="pixel"] {
+  --color-bg: #0e1216;
+  --color-surface: #141c22;
+  --color-surface-2: #1b242c;
+  --color-band: #0b0f13;
+  --color-on-accent: #0e1216;
+
+  --color-fg: #f2e7d5;
+  --color-body: #d8cdba;
+  --color-muted: #a9b4bc;
+  --color-dim: #7e8d97; /* AA-LIFT from #6B7A85 — 4.60:1 on the lightest surface */
+  --color-quote: #f2e7d5;
+
+  --color-accent: #6fc8de;
+  --color-accent-hi: #9adcec;
+  --color-accent-2: #d98a3f;
+  --color-accent-3: #d98a3f;
+  --color-ok: #7fb069;
+
+  --color-rule: #2c3841;
+  --color-rule-strong: #f2e7d5;
+
+  --font-display: var(--font-pixelify), ui-monospace, monospace;
+  --font-body: var(--font-pixelify), ui-monospace, monospace;
+  --font-label: var(--font-press-start), ui-monospace, monospace;
+
+  --tracking-label: 0.02em;
+  --container-page: 1240px;
+  --radius-skin: 0px;
+  --shadow-card: 7px 7px 0 #060809;
+  --shadow-plate: 7px 7px 0 #060809;
+  --shadow-plate-hover: 7px 7px 0 #060809;
+
+  --rule-w: 3px;
+  --gutter: clamp(16px, 3vw, 24px);
+  --label-size: 8px;
+  --label-size-sm: 7.5px;
+  --h1-size: clamp(24px, 3.2vw, 48px);
+  --h1-weight: 600;
+  --h1-lh: 1.3;
+  --h1-tracking: 0em;
+  --h2-size: clamp(22px, 2.4vw, 30px);
+  --h3-size: 22px;
+  --heading-transform: uppercase;
+  --body-size: 17px;
+  --body-lh: 1.7;
 }
 
 @layer base {
@@ -57,22 +280,336 @@
   }
 
   ::selection {
-    background: var(--color-ice);
-    color: var(--color-night);
+    background: var(--color-accent-2);
+    color: var(--color-on-accent);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-ice);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 3px;
+  }
+
+  /* PIXEL renders sharp; the cold photo grade is skin-independent. */
+  html[data-skin="pixel"] img {
+    image-rendering: pixelated;
   }
 }
 
-/* Scroll-reveal. Elements are hidden only once JS is confirmed present
-   (html.js, set by the inline bootstrap before first paint), so nothing is
-   ever lost without JavaScript. RevealManager adds .is-revealed per element;
-   .reveal-all is the watchdog if hydration never happens. Reduced motion
-   disables the whole mechanism. */
 @layer components {
+  /* ——— Rules: hairline in INSTRUMENT/CYBER, 3px slab in PIXEL ——— */
+  .rule,
+  .rule-t,
+  .rule-b,
+  .rule-y,
+  .rule-l,
+  .rule-r {
+    border-style: solid;
+    border-color: var(--color-rule);
+    border-width: 0;
+  }
+  .rule {
+    border-width: var(--rule-w);
+  }
+  .rule-t {
+    border-top-width: var(--rule-w);
+  }
+  .rule-b {
+    border-bottom-width: var(--rule-w);
+  }
+  .rule-y {
+    border-block-width: var(--rule-w);
+  }
+  .rule-l {
+    border-left-width: var(--rule-w);
+  }
+  .rule-r {
+    border-right-width: var(--rule-w);
+  }
+  .rule-strong {
+    border-color: var(--color-rule-strong);
+  }
+
+  /* ——— Type primitives ——— */
+  .t-label {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    letter-spacing: var(--tracking-label);
+    line-height: 1.8;
+  }
+  .t-label-sm {
+    font-family: var(--font-label);
+    font-size: var(--label-size-sm);
+    letter-spacing: var(--tracking-label);
+    line-height: 1.9;
+  }
+  .t-h1 {
+    font-family: var(--font-display);
+    font-size: var(--h1-size);
+    font-weight: var(--h1-weight);
+    line-height: var(--h1-lh);
+    letter-spacing: var(--h1-tracking);
+    text-transform: var(--heading-transform);
+  }
+  .t-h2 {
+    font-family: var(--font-display);
+    font-size: var(--h2-size);
+    font-weight: var(--h1-weight);
+    line-height: 1.2;
+    letter-spacing: var(--h1-tracking);
+    text-transform: var(--heading-transform);
+  }
+  .t-h3 {
+    font-family: var(--font-display);
+    font-size: var(--h3-size);
+    font-weight: 400;
+    line-height: 1.25;
+    text-transform: var(--heading-transform);
+  }
+  .t-body {
+    font-size: var(--body-size);
+    line-height: var(--body-lh);
+  }
+
+  .page {
+    max-width: var(--container-page);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* ——— Skin-conditional content ———
+     Elements keep their own display when active and are removed from both
+     the render and the a11y tree otherwise. <html> always carries a
+     data-skin, so exactly one branch is ever live — including before
+     hydration and with JS disabled. */
+  html[data-skin="instrument"] [data-only]:not([data-only~="instrument"]),
+  html[data-skin="cyber"] [data-only]:not([data-only~="cyber"]),
+  html[data-skin="pixel"] [data-only]:not([data-only~="pixel"]) {
+    display: none !important;
+  }
+
+  /* Values pillars: a copper hairline in INSTRUMENT, a bordered readout row
+     in CYBER, a boxed card under a dashed bar in PIXEL. */
+  .pillar {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  html[data-skin="cyber"] .pillar {
+    border: 1px solid rgba(0, 229, 255, 0.22);
+    padding: 16px 18px;
+  }
+  html[data-skin="pixel"] .pillar {
+    background: var(--color-surface);
+    border: 3px solid var(--color-rule);
+    padding: 20px;
+  }
+
+  .pillar-bar {
+    display: block;
+    height: 1px;
+    width: 100%;
+    background: var(--color-accent-2);
+  }
+  html[data-skin="cyber"] .pillar-bar {
+    display: none;
+  }
+  html[data-skin="pixel"] .pillar-bar {
+    height: 8px;
+    margin: -20px -20px 4px;
+    width: auto;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--color-accent-2) 0 4px,
+      var(--color-bg) 4px 8px
+    );
+  }
+
+  /* Hero: two columns, but CYBER opens a third for its HUD rails. */
+  .hero-grid {
+    display: grid;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: end;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 900px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+    html[data-skin="cyber"] .hero-grid {
+      grid-template-columns: minmax(0, 170px) minmax(320px, 1fr) minmax(0, 250px);
+      gap: 22px;
+      align-items: start;
+    }
+  }
+
+  /* Newsreader carries the emphasis as a true italic; the mono and pixel
+     faces would only get a synthesised slant, so they lean on colour. */
+  html[data-skin="cyber"] .accent-em,
+  html[data-skin="pixel"] .accent-em {
+    font-style: normal;
+  }
+
+  /* Content sits above the CYBER grid underlay (the sticky header already
+     makes its own stacking context at z-50). */
+  body > main,
+  body > footer {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ——— Per-skin page chrome ——— */
+  html[data-skin="cyber"] body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(0, 229, 255, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 229, 255, 0.055) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+  html[data-skin="cyber"] body::after,
+  html[data-skin="pixel"] body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+  }
+  html[data-skin="cyber"] body::after {
+    background: repeating-linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.28) 0 1px,
+      rgba(0, 0, 0, 0) 1px 3px
+    );
+    animation: var(--animate-drift);
+  }
+  html[data-skin="pixel"] body::after {
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.14) 0 2px,
+      rgba(0, 0, 0, 0) 2px 4px
+    );
+  }
+
+  /* ——— Skin decorations ———
+     One element, three treatments. Keeps per-skin framing out of the JSX
+     so the copy is written once (CLAUDE.md §4) and only the dress changes. */
+
+  /* The subhead/quote container: bare in INSTRUMENT, a terminal readout in
+     CYBER, a dialogue box in PIXEL. */
+  .skin-dialog {
+    position: relative;
+  }
+  html[data-skin="cyber"] .skin-dialog {
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    background: rgba(0, 229, 255, 0.05);
+    padding: 18px 20px;
+  }
+  html[data-skin="pixel"] .skin-dialog {
+    background: var(--color-surface-2);
+    border: 3px solid var(--color-rule-strong);
+    box-shadow: 7px 7px 0 #060809;
+    padding: 26px 20px 20px;
+  }
+
+  /* The little tab clipped to a PIXEL dialogue box's top-left corner. */
+  .skin-tab {
+    position: absolute;
+    top: -14px;
+    left: 14px;
+    padding: 5px 9px;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  /* Content cards: systems, doors, plate cells in PIXEL. */
+  .skin-card {
+    background: var(--color-surface);
+    border: var(--rule-w) solid var(--color-rule);
+    box-shadow: var(--shadow-card);
+    transition:
+      background-color 0.3s,
+      border-color 0.3s,
+      transform 0.12s steps(2);
+  }
+  html[data-skin="instrument"] .skin-card:hover {
+    background: #12191d;
+    border-color: var(--color-rule-strong);
+  }
+  html[data-skin="cyber"] .skin-card {
+    background: rgba(0, 229, 255, 0.04);
+  }
+  html[data-skin="cyber"] .skin-card:hover {
+    background: rgba(0, 229, 255, 0.1);
+    border-color: var(--color-accent);
+  }
+  html[data-skin="pixel"] .skin-card:hover {
+    border-color: var(--color-rule-strong);
+    transform: translate(-4px, -4px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skin-card {
+      transition: none;
+    }
+    html[data-skin="pixel"] .skin-card:hover {
+      transform: none;
+    }
+  }
+
+  /* The rating plate. One engraved slab in INSTRUMENT and CYBER; in PIXEL
+     it breaks apart into separate stat boxes. */
+  .skin-plate {
+    overflow: hidden;
+    border: var(--rule-w) solid var(--color-rule-strong);
+    background: linear-gradient(168deg, #161c1f 0%, #10161a 60%, #0f1417 100%);
+    box-shadow: var(--shadow-plate);
+    transition:
+      border-color 0.35s,
+      box-shadow 0.35s;
+  }
+  .skin-plate:hover {
+    box-shadow: var(--shadow-plate-hover);
+  }
+  html[data-skin="cyber"] .skin-plate {
+    background: rgba(0, 229, 255, 0.03);
+    border-color: rgba(0, 229, 255, 0.3);
+  }
+  html[data-skin="pixel"] .skin-plate {
+    overflow: visible;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .skin-plate-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: var(--rule-w);
+  }
+  html[data-skin="pixel"] .skin-plate-grid {
+    gap: 10px;
+  }
+
+  /* Internal-only hairlines that stay correct at any wrap count: every cell
+     draws its own left and top rule, and the plate clips the outermost. */
+  .skin-plate-cell {
+    padding: 22px 24px;
+    box-shadow:
+      calc(-1 * var(--rule-w)) 0 0 var(--color-rule),
+      0 calc(-1 * var(--rule-w)) 0 var(--color-rule);
+  }
+  html[data-skin="pixel"] .skin-plate-cell {
+    padding: 16px;
+    background: var(--color-surface);
+    border: 3px solid var(--color-rule);
+    box-shadow: none;
+  }
+
+  /* Scroll-reveal. Hidden only once JS is confirmed (html.js, set by the
+     bootstrap before first paint), so nothing is lost without JavaScript.
+     .reveal-all is the watchdog if hydration never happens. */
   html.js [data-reveal] {
     opacity: 0;
     transform: translateY(14px);
@@ -92,6 +629,15 @@
       opacity: 1;
       transform: none;
       transition: none;
+    }
+    html[data-skin="cyber"] body::after {
+      animation: none;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
     }
   }
 }

@@ -108,7 +108,7 @@ function PhotoFrame({
       style={delay ? revealDelay(delay) : undefined}
       className={center ? "mx-auto w-full max-w-[560px]" : undefined}
     >
-      <div className="border border-ice/[0.14] p-2.5">
+      <div className="rule rule-strong p-2.5">
         <div className={`relative ${frame.aspect}`}>
           <Image
             src={frame.src}
@@ -121,10 +121,10 @@ function PhotoFrame({
         </div>
       </div>
       <figcaption className="mt-3 flex flex-col gap-1.5">
-        <span className="font-mono text-[10px] tracking-[0.2em] text-steel-dim">
+        <span className="t-label-sm text-dim">
           {frame.label}
         </span>
-        <span className="max-w-[62ch] text-[15.5px] font-light leading-[1.7] text-body">
+        <span className="t-body max-w-[62ch] text-body">
           {frame.note}
         </span>
       </figcaption>
@@ -134,34 +134,38 @@ function PhotoFrame({
 
 export default function PhotosPage() {
   return (
-    <section className="mx-auto max-w-[920px] px-[clamp(20px,4vw,40px)] py-[clamp(56px,9vh,110px)]">
+    <section className="mx-auto max-w-[920px] px-[var(--gutter)] py-[clamp(56px,9vh,110px)]">
       {/* Header */}
       <div className="mb-[clamp(56px,8vh,88px)] flex flex-col items-start gap-[clamp(22px,3vh,30px)]">
         <p data-reveal className="flex items-baseline gap-3">
           <span
             aria-hidden
-            className="h-px w-5 flex-none -translate-y-[3px] bg-copper"
+            data-only="instrument pixel"
+            className="h-px w-11 flex-none -translate-y-[3px] bg-accent-2"
           />
-          <span className="font-mono text-[11px] tracking-[0.18em] text-steel">
+          <span className="t-label text-muted">
+            <span data-only="cyber" className="text-accent">
+              ▓{" "}
+            </span>
             /PHOTOS — FIELD NOTES
           </span>
         </p>
         <h1
           data-reveal
           style={revealDelay(70)}
-          className="font-display text-[clamp(34px,4.5vw,60px)] font-normal leading-[1.1] tracking-[-0.02em] text-cream text-balance"
+          className="t-h1 text-balance text-fg"
         >
           Different sky, same habit.
         </h1>
         <p
           data-reveal
           style={revealDelay(140)}
-          className="max-w-[58ch] text-[clamp(16px,1.5vw,18px)] font-light leading-[1.7] text-body"
+          className="t-body max-w-[58ch] text-body"
         >
           Photography is the one system I run that ships nothing. Eight frames
           from a year that split in half — autumn in Melbourne, then the first
           monsoon back in Gazipur.{" "}
-          <span className="font-normal text-cream">
+          <span className="text-fg">
             The birds never asked why I moved.
           </span>
         </p>
@@ -169,13 +173,17 @@ export default function PhotosPage() {
 
       {/* Chapter 01 — Melbourne */}
       <SectionHeading
-        label="CHAPTER 01 — MELBOURNE, AUTUMN"
+        label={{
+          instrument: "CHAPTER 01 — MELBOURNE, AUTUMN",
+          cyber: "ARCHIVE 01 — MELBOURNE, AUTUMN",
+          pixel: "CHAPTER 01 — MELBOURNE, AUTUMN",
+        }}
         index="37°S"
         className="mb-[clamp(28px,4vh,40px)]"
       />
       <p
         data-reveal
-        className="mb-[clamp(36px,5vh,56px)] max-w-[58ch] text-[16.5px] font-light leading-[1.75] text-body"
+        className="t-body mb-[clamp(36px,5vh,56px)] max-w-[58ch] text-body"
       >
         The last season of four years in Melbourne. When the code stopped
         compiling, the forests an hour east of the city usually fixed it.
@@ -191,13 +199,17 @@ export default function PhotosPage() {
 
       {/* Chapter 02 — Gazipur */}
       <SectionHeading
-        label="CHAPTER 02 — GAZIPUR, MONSOON"
+        label={{
+          instrument: "CHAPTER 02 — GAZIPUR, MONSOON",
+          cyber: "ARCHIVE 02 — GAZIPUR, MONSOON",
+          pixel: "CHAPTER 02 — GAZIPUR, MONSOON",
+        }}
         index="23°N"
         className="mb-[clamp(28px,4vh,40px)] mt-[clamp(72px,10vh,110px)]"
       />
       <p
         data-reveal
-        className="mb-[clamp(36px,5vh,56px)] max-w-[58ch] text-[16.5px] font-light leading-[1.75] text-body"
+        className="t-body mb-[clamp(36px,5vh,56px)] max-w-[58ch] text-body"
       >
         Then home. Gazipur in the early monsoon: everything under construction,
         everything growing, the sky putting on a different show at both ends of
@@ -213,13 +225,13 @@ export default function PhotosPage() {
       </div>
 
       {/* Close */}
-      <div className="mt-[clamp(72px,10vh,110px)] flex flex-col items-start gap-7 border-t border-ice/10 pt-[clamp(40px,6vh,64px)]">
+      <div className="mt-[clamp(72px,10vh,110px)] flex flex-col items-start gap-7 rule-t pt-[clamp(40px,6vh,64px)]">
         <p
           data-reveal
-          className="font-display text-[clamp(24px,2.7vw,34px)] font-normal leading-[1.35] tracking-[-0.01em] text-cream"
+          className="t-h2 text-fg"
         >
           The gear changed cities.{" "}
-          <em className="italic text-ice">The habit didn’t.</em>
+          <em className="accent-em italic text-accent">The habit didn’t.</em>
         </p>
         <Link data-reveal style={revealDelay(90)} href="/" className={arrowLink}>
           BACK TO THE HOMEPAGE&nbsp;&nbsp;→

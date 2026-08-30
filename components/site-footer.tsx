@@ -5,34 +5,40 @@ export function SiteFooter() {
   const links = [
     SOCIAL.linkedin && { label: "LINKEDIN", href: SOCIAL.linkedin, external: true },
     { label: "GITHUB", href: SOCIAL.github, external: true },
-    CONTACT.email && { label: "EMAIL", href: `mailto:${CONTACT.email}`, external: false },
+    CONTACT.email && {
+      label: "EMAIL",
+      href: `mailto:${CONTACT.email}`,
+      external: false,
+    },
   ].filter(Boolean) as { label: string; href: string; external: boolean }[];
 
   return (
-    <footer className="mx-auto flex max-w-[1160px] flex-col gap-4 px-[clamp(20px,4vw,40px)] pb-[52px] pt-9">
-      <div className="flex flex-wrap items-baseline justify-between gap-6">
-        <span className="font-mono text-[11px] tracking-[0.14em] text-steel-dim">
-          © THEARFT
-        </span>
-        <div className="flex flex-wrap gap-7">
-          {links.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              {...(link.external
-                ? { target: "_blank", rel: "noopener noreferrer" }
-                : {})}
-              className="font-mono text-[11px] tracking-[0.14em] text-steel transition-colors duration-[250ms] hover:text-ice"
-            >
-              {link.label}
-            </a>
-          ))}
+    <footer className="rule-t mt-[clamp(48px,8vh,90px)]">
+      {/* Bottom padding clears the fixed skin peel (132px, 154px at sm) so it
+          can never sit on top of the footer links. */}
+      <div className="page flex flex-col gap-4 pb-[156px] pt-9 sm:pb-[182px]">
+        <div className="flex flex-wrap items-baseline justify-between gap-6">
+          <span className="t-label text-dim">
+            © THEARFT
+            <span data-only="cyber">{" // SESSION ACTIVE"}</span>
+          </span>
+          <div className="flex flex-wrap gap-7">
+            {links.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                {...(link.external
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
+                className="t-label text-muted transition-colors duration-300 hover:text-accent-2"
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
         </div>
+        <span className="t-label-sm text-dim">ONE HANDLE EVERYWHERE — @THEARFT</span>
       </div>
-      {/* Design's #5F6B72 fails WCAG AA at this size — steel-dim is the nearest passing token. */}
-      <span className="font-mono text-[10px] tracking-[0.18em] text-steel-dim">
-        ONE HANDLE EVERYWHERE — @THEARFT
-      </span>
     </footer>
   );
 }

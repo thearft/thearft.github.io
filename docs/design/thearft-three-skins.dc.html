@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@300;400;500&family=IBM+Plex+Mono:wght@300;400;500;600&family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin:0; padding:0; background:#0D1114; }
+  * { box-sizing: border-box; }
+  ::selection { background:#B87333; color:#0D1114; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: inherit; }
+  @keyframes tear { 0%{clip-path:inset(0 0 100% 0);opacity:0} 8%{opacity:1} 20%{clip-path:inset(0 0 62% 0);transform:translateX(-14px)} 34%{clip-path:inset(38% 0 34% 0);transform:translateX(18px)} 48%{clip-path:inset(66% 0 8% 0);transform:translateX(-9px)} 62%{clip-path:inset(12% 0 70% 0);transform:translateX(6px)} 78%{clip-path:inset(0 0 0 0);transform:translateX(0)} 100%{clip-path:inset(0 0 0 0);opacity:0} }
+  @keyframes sweep { from{transform:translateY(-110%)} to{transform:translateY(110%)} }
+  @keyframes rgbshift { 0%{text-shadow:none} 30%{text-shadow:-3px 0 #FF2E88, 3px 0 #00E5FF} 60%{text-shadow:3px 0 #FF2E88, -3px 0 #00E5FF} 100%{text-shadow:none} }
+  @keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  @keyframes rise { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes drift { from{background-position:0 0} to{background-position:0 -400px} }
+  @keyframes nudge { 0%,100%{transform:translate(0,0)} 50%{transform:translate(5px,5px)} }
+  @media (prefers-reduced-motion: reduce) { *{animation:none !important} }
+</style>
+</helmet>
+
+<sc-if value="{{ glitching }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;z-index:120;pointer-events:none;mix-blend-mode:screen;background:repeating-linear-gradient(180deg, rgba(255,46,136,.20) 0 2px, rgba(0,0,0,0) 2px 4px);animation:tear .62s steps(14) 1 both"></div>
+  <div style="position:fixed;inset:0;z-index:121;pointer-events:none;background:linear-gradient(180deg, rgba(0,229,255,0) 0%, rgba(0,229,255,.35) 48%, rgba(255,255,255,.7) 50%, rgba(0,229,255,.35) 52%, rgba(0,229,255,0) 100%);height:34%;animation:sweep .62s cubic-bezier(.8,0,.2,1) 1 both"></div>
+  <div style="position:fixed;left:0;right:0;top:50%;z-index:122;pointer-events:none;text-align:center;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.5em;color:#00E5FF;animation:rgbshift .62s steps(6) 1 both">RESYNC</div>
+</sc-if>
+
+<!-- ══════════════ SKIN 01 · INSTRUMENT ══════════════ -->
+<sc-if value="{{ isInstrument }}" hint-placeholder-val="{{ true }}">
+<div style="min-height:100vh;background:#0D1114;color:#EDEAE4;font-family:'Geist',system-ui,sans-serif;font-weight:300;-webkit-font-smoothing:antialiased">
+
+  <div style="position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 40px;background:rgba(13,17,20,.82);backdrop-filter:blur(14px);border-bottom:1px solid rgba(237,234,228,.08)">
+    <div style="display:flex;align-items:baseline;gap:14px">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.24em;color:#EDEAE4">@THEARFT</span>
+      <span style="width:22px;height:1px;background:#B87333"></span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.2em;color:#8A959A">AL-AMIN TRADING ORGANIZATION</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:32px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.18em;color:#8A959A">
+      <a href="#story" style="color:#8A959A" style-hover="color:#A9D8E6">STORY</a>
+      <a href="#build" style="color:#8A959A" style-hover="color:#A9D8E6">BUILD</a>
+      <a href="#values" style="color:#8A959A" style-hover="color:#A9D8E6">VALUES</a>
+      <a href="#doors" style="color:#EDEAE4;border:1px solid rgba(184,115,51,.55);padding:8px 16px" style-hover="background:#B87333;color:#0D1114;border-color:#B87333">CONTACT</a>
+    </div>
+  </div>
+
+  <div onClick="{{ goNext }}" style="position:fixed;right:0;bottom:0;z-index:74;width:154px;height:154px;cursor:pointer;transition:width .3s cubic-bezier(.2,.75,.2,1), height .3s cubic-bezier(.2,.75,.2,1)" style-hover="width:238px;height:238px">
+    <div style="position:absolute;inset:0;clip-path:polygon(100% 0,100% 100%,0 100%);background:linear-gradient(135deg,#0D1114 0%,#131C21 46%,#B87333 47%,#A9D8E6 100%);box-shadow:-14px -14px 30px rgba(0,0,0,.55)"></div>
+    <div style="position:absolute;inset:0;clip-path:polygon(100% 0,100% 100%,0 100%);background:linear-gradient(135deg,rgba(255,255,255,0) 62%,rgba(255,255,255,.22) 100%)"></div>
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+      <div style="transform:translate(23px,23px) rotate(-45deg);transform-origin:50% 50%;text-align:center;white-space:nowrap;font-family:'IBM Plex Mono',monospace;color:#06070C">
+        <div style="font-size:9.5px;letter-spacing:.28em;opacity:.75">SWITCH SKIN</div>
+        <div style="font-size:14px;letter-spacing:.14em;font-weight:600;margin-top:3px">INSTRUMENT</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- hero -->
+  <div style="display:grid;grid-template-columns:1.15fr .85fr;gap:80px;align-items:end;max-width:1360px;margin:0 auto;padding:210px 40px 110px">
+    <div style="animation:rise .8s ease both">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:38px">
+        <span style="width:44px;height:1px;background:#B87333"></span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.3em;color:#B87333">GAZIPUR · BANGLADESH</span>
+      </div>
+      <h1 style="margin:0;font-family:'Newsreader',serif;font-weight:300;font-size:clamp(56px,7.4vw,108px);line-height:.95;letter-spacing:-.025em;color:#EDEAE4">Trust,<br /><span style="font-style:italic;color:#A9D8E6">engineered.</span></h1>
+      <p style="margin:38px 0 0;max-width:44ch;font-size:17.5px;line-height:1.72;color:#B9C2C6;text-wrap:pretty">AI engineer. Head of Imports &amp; Technology at Al-Amin Trading Organization. I build the company's import pipeline and the software that runs it.</p>
+      <div id="doors" style="display:flex;gap:16px;margin-top:46px;flex-wrap:wrap">
+        <a href="#" style="display:flex;align-items:center;gap:18px;padding:20px 26px;background:#A9D8E6;color:#0D1114;min-width:290px" style-hover="background:#C6E7F1">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.24em;opacity:.62">DOOR 01</span>
+          <span style="font-size:15.5px;font-weight:500">Suppliers &amp; trade partners</span>
+          <span style="margin-left:auto;font-size:17px">→</span>
+        </a>
+        <a href="#" style="display:flex;align-items:center;gap:18px;padding:20px 26px;border:1px solid rgba(184,115,51,.5);color:#EDEAE4;min-width:290px" style-hover="border-color:#B87333;background:rgba(184,115,51,.09)">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.24em;color:#B87333">DOOR 02</span>
+          <span style="font-size:15.5px;font-weight:400">Automation for your business</span>
+          <span style="margin-left:auto;font-size:17px;color:#B87333">→</span>
+        </a>
+      </div>
+    </div>
+    <div style="position:relative;aspect-ratio:4/5;background:repeating-linear-gradient(135deg,#141A1D 0 9px,#111619 9px 18px);border:1px solid rgba(237,234,228,.1);display:flex;align-items:flex-end;padding:22px">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.16em;color:#6E7A7F">PORTRAIT — ARAFAT, WAREHOUSE SHELVING, NATURAL LIGHT</span>
+      <span style="position:absolute;top:-1px;right:-1px;width:26px;height:26px;border-top:1px solid #B87333;border-right:1px solid #B87333"></span>
+    </div>
+  </div>
+
+  <!-- nameplate -->
+  <div style="max-width:1360px;margin:0 auto;padding:0 40px 130px">
+    <div style="border:1px solid rgba(237,234,228,.16);background:linear-gradient(168deg,#161C1F 0%,#10161A 60%,#0F1417 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 24px 60px rgba(0,0,0,.45)">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 26px;border-bottom:1px solid rgba(237,234,228,.14);background:rgba(255,255,255,.02)">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.34em;color:#A9D8E6">RATING PLATE</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:#6E7A7F">SER. @THEARFT · REV. 2026</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+        <div style="padding:26px;border-right:1px solid rgba(237,234,228,.1);border-bottom:1px solid rgba(237,234,228,.1)">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.24em;color:#6E7A7F;margin-bottom:10px">NAME</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:15px;letter-spacing:.03em;color:#EDEAE4">MD. ARAFAT HOSSAIN</div>
+        </div>
+        <div style="padding:26px;border-right:1px solid rgba(237,234,228,.1);border-bottom:1px solid rgba(237,234,228,.1)">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.24em;color:#6E7A7F;margin-bottom:10px">TITLE</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:15px;letter-spacing:.03em;color:#EDEAE4">HEAD OF IMPORTS &amp; TECHNOLOGY</div>
+        </div>
+        <div style="padding:26px;border-bottom:1px solid rgba(237,234,228,.1)">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.24em;color:#6E7A7F;margin-bottom:10px">DEGREE</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:15px;letter-spacing:.03em;color:#EDEAE4">MASTER OF AI — RMIT MELBOURNE</div>
+        </div>
+        <div style="padding:26px;border-right:1px solid rgba(237,234,228,.1)">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.24em;color:#6E7A7F;margin-bottom:10px">PRIOR</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:15px;letter-spacing:.03em;color:#EDEAE4">STRATEGIC ANALYST — EWN-BD LTD</div>
+        </div>
+        <div style="padding:26px;border-right:1px solid rgba(237,234,228,.1)">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.24em;color:#6E7A7F;margin-bottom:10px">PUBLICATION</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:15px;letter-spacing:.03em;color:#EDEAE4">SPRINGER — WATER MANAGEMENT</div>
+        </div>
+        <div style="padding:26px">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.24em;color:#6E7A7F;margin-bottom:10px">SYSTEMS LIVE</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:15px;letter-spacing:.03em;color:#B87333">03 IN PRODUCTION · 01 IN BUILD</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- story -->
+  <div id="story" style="max-width:1360px;margin:0 auto;padding:0 40px 130px;display:grid;grid-template-columns:200px 1fr;gap:60px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.24em;color:#6E7A7F;padding-top:12px">01 — THE RETURN</div>
+    <div>
+      <p style="margin:0;max-width:34ch;font-family:'Newsreader',serif;font-size:clamp(28px,3vw,42px);line-height:1.28;font-weight:300;color:#EDEAE4;text-wrap:pretty">“The most interesting AI problem I could find wasn't in a lab. It was a trading house in Gazipur with twelve years of paper records and a growth plan.”</p>
+      <p style="margin:34px 0 0;max-width:58ch;font-size:16.5px;line-height:1.78;color:#9AA5AA;text-wrap:pretty">I grew up at the counter — parts, people, pace. Then robots at BRAC, a Master of AI in Melbourne, and months turning slow desk work into workflows that run themselves. Now I run a direct-import pipeline and digitalize the family trading house that taught me the trade.</p>
+      <a href="#" style="display:inline-block;margin-top:28px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;color:#A9D8E6;border-bottom:1px solid rgba(169,216,230,.4);padding-bottom:5px" style-hover="color:#B87333;border-color:#B87333">READ THE SIX BEATS →</a>
+    </div>
+  </div>
+
+  <!-- systems -->
+  <div id="build" style="max-width:1360px;margin:0 auto;padding:0 40px 130px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid rgba(237,234,228,.12);padding-bottom:18px;margin-bottom:44px">
+      <h2 style="margin:0;font-family:'Newsreader',serif;font-weight:300;font-size:34px;color:#EDEAE4">Systems I run</h2>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.22em;color:#6E7A7F">EVERYTHING I SELL, I ALREADY RUN</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:rgba(237,234,228,.1);border:1px solid rgba(237,234,228,.1)">
+      <div style="background:#0F1417;padding:38px" style-hover="background:#12191D">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px"><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:#B87333">SYS-01</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;color:#A9D8E6">IN PRODUCTION</span></div>
+        <h3 style="margin:0 0 14px;font-family:'Newsreader',serif;font-weight:400;font-size:27px;color:#EDEAE4">The Quote Engine</h3>
+        <p style="margin:0;font-size:15.5px;line-height:1.7;color:#98A3A8;max-width:46ch">A Telegram bot that takes Bangla voice input and returns print-ready multi-page quotes, bills and challans. Two company profiles. Dockerized on Oracle Cloud. Used at peak hours.</p>
+      </div>
+      <div style="background:#0F1417;padding:38px" style-hover="background:#12191D">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px"><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:#B87333">SYS-02</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;color:#A9D8E6">IN PRODUCTION</span></div>
+        <h3 style="margin:0 0 14px;font-family:'Newsreader',serif;font-weight:400;font-size:27px;color:#EDEAE4">The Receivables Assistant</h3>
+        <p style="margin:0;font-size:15.5px;line-height:1.7;color:#98A3A8;max-width:46ch">Relentless but polite. Telegram admin commands in, WhatsApp and SMS out, PostgreSQL underneath. It alerts itself when a send fails.</p>
+      </div>
+      <div style="background:#0F1417;padding:38px" style-hover="background:#12191D">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px"><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:#B87333">SYS-03</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;color:#8A959A">COMPLETE</span></div>
+        <h3 style="margin:0 0 14px;font-family:'Newsreader',serif;font-weight:400;font-size:27px;color:#EDEAE4">The Ledger Rescue</h3>
+        <p style="margin:0;font-size:15.5px;line-height:1.7;color:#98A3A8;max-width:46ch">Twelve years of purchase records, a Python and pandas pipeline, fuzzy-matched SKU dedup. Excel in, a clean relational database out.</p>
+      </div>
+      <div style="background:#0F1417;padding:38px" style-hover="background:#12191D">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px"><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:#B87333">SYS-04</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;color:#8A959A">IN BUILD</span></div>
+        <h3 style="margin:0 0 14px;font-family:'Newsreader',serif;font-weight:400;font-size:27px;color:#EDEAE4">The Platform</h3>
+        <p style="margin:0;font-size:15.5px;line-height:1.7;color:#98A3A8;max-width:46ch">A full POS and business-management web app for the trading house. Next.js, TypeScript, Tailwind, Prisma, Neon Postgres.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- values -->
+  <div id="values" style="border-top:1px solid rgba(237,234,228,.1);border-bottom:1px solid rgba(237,234,228,.1);background:#0B1013">
+    <div style="max-width:1360px;margin:0 auto;padding:110px 40px">
+      <p style="margin:0 auto 70px;max-width:30ch;text-align:center;font-family:'Newsreader',serif;font-style:italic;font-weight:300;font-size:clamp(24px,2.6vw,34px);line-height:1.45;color:#C9D2D6;text-wrap:pretty">“The truthful, trustworthy merchant will be with the prophets, the steadfast affirmers of truth, and the martyrs.”</p>
+      <div style="text-align:center;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.22em;color:#6E7A7F;margin-top:-52px;margin-bottom:76px">PROPHET MUHAMMAD ﷺ · SUNAN AL-TIRMIDHI</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:52px">
+        <div><div style="width:100%;height:1px;background:#B87333;margin-bottom:22px"></div><h3 style="margin:0 0 12px;font-family:'Newsreader',serif;font-weight:400;font-size:26px;color:#EDEAE4">Amanah</h3><p style="margin:0;font-size:15.5px;line-height:1.7;color:#98A3A8">Trustworthiness. It's the name on our sign.</p></div>
+        <div><div style="width:100%;height:1px;background:#B87333;margin-bottom:22px"></div><h3 style="margin:0 0 12px;font-family:'Newsreader',serif;font-weight:400;font-size:26px;color:#EDEAE4">Sidq</h3><p style="margin:0;font-size:15.5px;line-height:1.7;color:#98A3A8">Truthfulness. Real numbers, real timelines.</p></div>
+        <div><div style="width:100%;height:1px;background:#B87333;margin-bottom:22px"></div><h3 style="margin:0 0 12px;font-family:'Newsreader',serif;font-weight:400;font-size:26px;color:#EDEAE4">Itqan</h3><p style="margin:0;font-size:15.5px;line-height:1.7;color:#98A3A8">Excellence in the work. A compressor order or a schema migration — same standard.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- personality + footer -->
+  <div style="max-width:1360px;margin:0 auto;padding:90px 40px">
+    <p style="margin:0;max-width:70ch;font-size:17px;line-height:1.8;color:#9AA5AA;text-wrap:pretty"><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.24em;color:#B87333;display:block;margin-bottom:18px">OFF THE CLOCK</span>Formula 1 (Ferrari garage, Lewis's side — pray for us), football (Barça, for the heartbreak), Dota 2 for reasons I've stopped defending, heavy rows at the gym, and photography — every photo on this site is mine.</p>
+  </div>
+  <div style="border-top:1px solid rgba(237,234,228,.1)">
+    <div style="max-width:1360px;margin:0 auto;padding:34px 40px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.2em;color:#6E7A7F">
+      <span>© 2026 MD. ARAFAT HOSSAIN</span>
+      <div style="display:flex;gap:28px"><a href="#" style="color:#8A959A" style-hover="color:#B87333">LINKEDIN</a><a href="#" style="color:#8A959A" style-hover="color:#B87333">GITHUB</a><a href="#" style="color:#8A959A" style-hover="color:#B87333">EMAIL</a></div>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ══════════════ SKIN 02 · CYBER ══════════════ -->
+<sc-if value="{{ isCyber }}" hint-placeholder-val="{{ false }}">
+<div style="min-height:100vh;background:#06070C;color:#DCE6F2;font-family:'Geist Mono',monospace;position:relative;overflow:hidden">
+  <div style="position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,229,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.055) 1px,transparent 1px);background-size:64px 64px"></div>
+  <div style="position:fixed;inset:0;z-index:90;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.28) 0 1px,rgba(0,0,0,0) 1px 3px);animation:drift 9s linear infinite"></div>
+
+  <div style="position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:rgba(6,7,12,.9);border-bottom:1px solid rgba(255,46,136,.35)">
+    <div style="display:flex;align-items:center;gap:16px">
+      <span style="font-size:12px;letter-spacing:.3em;color:#FF2E88;font-weight:500">@THEARFT</span>
+      <span style="font-size:9.5px;letter-spacing:.2em;color:#4E5E72">// NODE_GAZIPUR.BD</span>
+      <span style="display:inline-block;width:7px;height:7px;background:#00E5FF;animation:blink 1.1s steps(1) infinite"></span>
+      <span style="font-size:9.5px;letter-spacing:.2em;color:#00E5FF">LINK OK</span>
+    </div>
+    <div style="display:flex;gap:22px;font-size:10px;letter-spacing:.2em;color:#7D8CA3">
+      <a href="#c-story" style="color:#7D8CA3" style-hover="color:#00E5FF">/STORY</a>
+      <a href="#c-build" style="color:#7D8CA3" style-hover="color:#00E5FF">/BUILD</a>
+      <a href="#c-values" style="color:#7D8CA3" style-hover="color:#00E5FF">/VALUES</a>
+      <a href="#" style="color:#06070C;background:#FF2E88;padding:6px 14px" style-hover="background:#00E5FF">/OPEN_CHANNEL</a>
+    </div>
+  </div>
+
+  <div onClick="{{ goNext }}" style="position:fixed;right:0;bottom:0;z-index:98;width:154px;height:154px;cursor:pointer;transition:width .3s cubic-bezier(.2,.75,.2,1), height .3s cubic-bezier(.2,.75,.2,1)" style-hover="width:238px;height:238px">
+    <div style="position:absolute;inset:0;clip-path:polygon(100% 0,100% 100%,0 100%);background:linear-gradient(135deg,#06070C 0%,#12071B 44%,#FF2E88 45%,#00E5FF 100%);box-shadow:-14px -14px 30px rgba(0,0,0,.6)"></div>
+    <div style="position:absolute;inset:0;clip-path:polygon(100% 0,100% 100%,0 100%);background:repeating-linear-gradient(45deg,rgba(14,18,22,.14) 0 4px,rgba(0,0,0,0) 4px 8px)"></div>
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+      <div style="transform:translate(23px,23px) rotate(-45deg);transform-origin:50% 50%;text-align:center;white-space:nowrap;font-family:'Geist Mono',monospace;color:#0E1216">
+        <div style="font-size:9.5px;letter-spacing:.28em;opacity:.8">SWITCH SKIN</div>
+        <div style="font-size:14px;letter-spacing:.14em;font-weight:500;margin-top:3px">CYBER</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- hero: offset HUD grid -->
+  <div style="position:relative;max-width:1440px;margin:0 auto;padding:150px 28px 90px;display:grid;grid-template-columns:minmax(0,180px) minmax(320px,1fr) minmax(0,260px);gap:20px;align-items:start">
+    <div style="border-left:2px solid #FF2E88;padding-left:14px;font-size:9.5px;line-height:2.1;letter-spacing:.14em;color:#4E5E72">
+      <div style="color:#FF2E88">◤ IDENT</div>
+      <div>MD. ARAFAT HOSSAIN</div>
+      <div>HEAD OF IMPORTS</div>
+      <div>&amp; TECHNOLOGY</div>
+      <div style="margin-top:16px;color:#00E5FF">◤ ORG</div>
+      <div>AL-AMIN TRADING</div>
+      <div>ORGANIZATION</div>
+    </div>
+    <div>
+      <div style="font-size:10px;letter-spacing:.34em;color:#00E5FF;margin-bottom:22px">▓ BOOT SEQUENCE COMPLETE — 12 YEARS OF PAPER INDEXED</div>
+      <h1 style="margin:0;font-size:clamp(38px,5.2vw,116px);line-height:.92;font-weight:500;letter-spacing:-.03em;color:#F2F7FF;text-transform:uppercase;overflow-wrap:anywhere">Trust<span style="color:#FF2E88">_</span><br /><span style="color:#00E5FF">engineered</span></h1>
+      <div style="margin-top:30px;padding:18px 20px;border:1px solid rgba(0,229,255,.3);background:rgba(0,229,255,.05);max-width:60ch;font-size:14px;line-height:1.8;color:#B4C4D8">
+        <span style="color:#FF2E88">&gt;</span> AI engineer. Head of Imports &amp; Technology at Al-Amin Trading Organization. I build the company's import pipeline and the software that runs it.<span style="color:#00E5FF;animation:blink 1s steps(1) infinite">█</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:34px;max-width:760px">
+        <a href="#" style="position:relative;display:block;padding:22px;background:linear-gradient(100deg,rgba(255,46,136,.16),rgba(255,46,136,.03));border:1px solid #FF2E88;color:#F2F7FF" style-hover="background:#FF2E88;color:#06070C">
+          <div style="font-size:9.5px;letter-spacing:.26em;color:#FF2E88;margin-bottom:12px">CHANNEL 01 // PRIORITY</div>
+          <div style="font-size:19px;letter-spacing:.02em;text-transform:uppercase">Suppliers &amp; trade partners</div>
+          <div style="font-size:11px;color:#8FA0B6;margin-top:8px">Direct imports division — open a line.</div>
+        </a>
+        <a href="#" style="position:relative;display:block;padding:22px;background:linear-gradient(100deg,rgba(0,229,255,.14),rgba(0,229,255,.03));border:1px solid #00E5FF;color:#F2F7FF" style-hover="background:#00E5FF;color:#06070C">
+          <div style="font-size:9.5px;letter-spacing:.26em;color:#00E5FF;margin-bottom:12px">CHANNEL 02 // SERVICES</div>
+          <div style="font-size:19px;letter-spacing:.02em;text-transform:uppercase">Automation contracts</div>
+          <div style="font-size:11px;color:#8FA0B6;margin-top:8px">Bots, documents, data rescue, platforms.</div>
+        </a>
+      </div>
+    </div>
+    <div style="border:1px solid rgba(255,46,136,.3);padding:14px;font-size:9.5px;line-height:2;letter-spacing:.12em;color:#6E7F96">
+      <div style="color:#FF2E88;margin-bottom:10px">◤ TELEMETRY</div>
+      <div style="display:flex;justify-content:space-between"><span>QUOTE_ENGINE</span><span style="color:#00E5FF">LIVE</span></div>
+      <div style="display:flex;justify-content:space-between"><span>RECEIVABLES</span><span style="color:#00E5FF">LIVE</span></div>
+      <div style="display:flex;justify-content:space-between"><span>LEDGER_RESCUE</span><span style="color:#7D8CA3">DONE</span></div>
+      <div style="display:flex;justify-content:space-between"><span>PLATFORM</span><span style="color:#F5FF57">BUILD</span></div>
+      <div style="height:1px;background:rgba(255,46,136,.3);margin:14px 0"></div>
+      <div style="aspect-ratio:3/4;background:repeating-linear-gradient(45deg,#0B0E16 0 8px,#0E1420 8px 16px);display:flex;align-items:flex-end;padding:10px;color:#4E5E72">PORTRAIT FEED</div>
+    </div>
+  </div>
+
+  <!-- nameplate as spec dump -->
+  <div style="position:relative;max-width:1440px;margin:0 auto;padding:0 28px 100px">
+    <div style="border:1px solid rgba(0,229,255,.3);background:rgba(0,229,255,.03)">
+      <div style="display:flex;justify-content:space-between;padding:12px 18px;background:rgba(0,229,255,.1);font-size:10px;letter-spacing:.3em;color:#00E5FF">▓ OPERATOR SPEC SHEET<span style="color:#4E5E72">SER.@THEARFT / REV.2026</span></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+        <div style="padding:20px 16px;border-right:1px solid rgba(0,229,255,.16)"><div style="font-size:9px;letter-spacing:.2em;color:#4E5E72;margin-bottom:9px">DEGREE</div><div style="font-size:12.5px;color:#DCE6F2">M.AI / RMIT MELBOURNE</div></div>
+        <div style="padding:20px 16px;border-right:1px solid rgba(0,229,255,.16)"><div style="font-size:9px;letter-spacing:.2em;color:#4E5E72;margin-bottom:9px">BASE</div><div style="font-size:12.5px;color:#DCE6F2">BRAC UNIVERSITY / ROBOTICS</div></div>
+        <div style="padding:20px 16px;border-right:1px solid rgba(0,229,255,.16)"><div style="font-size:9px;letter-spacing:.2em;color:#4E5E72;margin-bottom:9px">PAPER</div><div style="font-size:12.5px;color:#DCE6F2">SPRINGER / WATER MGMT</div></div>
+        <div style="padding:20px 16px;border-right:1px solid rgba(0,229,255,.16)"><div style="font-size:9px;letter-spacing:.2em;color:#4E5E72;margin-bottom:9px">PRIOR_01</div><div style="font-size:12.5px;color:#DCE6F2">EWN-BD LTD / ANALYST</div></div>
+        <div style="padding:20px 16px;border-right:1px solid rgba(0,229,255,.16)"><div style="font-size:9px;letter-spacing:.2em;color:#4E5E72;margin-bottom:9px">PRIOR_02</div><div style="font-size:12.5px;color:#DCE6F2">PET SOLUTION INT. / AUTOMATION</div></div>
+        <div style="padding:20px 16px"><div style="font-size:9px;letter-spacing:.2em;color:#4E5E72;margin-bottom:9px">STACK</div><div style="font-size:12.5px;color:#FF2E88">PY / TS / NEXT / POSTGRES</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- story as log -->
+  <div id="c-story" style="position:relative;max-width:1440px;margin:0 auto;padding:0 28px 100px">
+    <div style="font-size:10px;letter-spacing:.3em;color:#FF2E88;margin-bottom:26px">▓ LOG_05 — THE RETURN</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start">
+      <p style="margin:0;font-size:clamp(20px,2.3vw,30px);line-height:1.4;color:#F2F7FF;font-weight:400;text-wrap:pretty">“The most interesting AI problem I could find wasn't in a lab. It was a trading house in Gazipur with twelve years of paper records and a growth plan.”</p>
+      <div style="border-left:1px solid rgba(0,229,255,.3);padding-left:24px;font-size:13.5px;line-height:2;color:#8FA0B6">
+        <div><span style="color:#00E5FF">01</span> · calculator solar panel → bulb. it never recovered.</div>
+        <div><span style="color:#00E5FF">02</span> · counter years. parts, people, pace.</div>
+        <div><span style="color:#00E5FF">03</span> · BRAC: robots, driving assistance, published paper.</div>
+        <div><span style="color:#00E5FF">04</span> · melbourne: master of AI, automation for hire.</div>
+        <div><span style="color:#FF2E88">05</span> · return. gazipur. twelve years of paper.</div>
+        <div><span style="color:#00E5FF">06</span> · now: imports pipeline, full digitalization.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- systems as terminal cards -->
+  <div id="c-build" style="position:relative;max-width:1440px;margin:0 auto;padding:0 28px 100px">
+    <div style="font-size:10px;letter-spacing:.3em;color:#00E5FF;margin-bottom:26px">▓ DEPLOYED SYSTEMS [04]</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px">
+      <div style="border:1px solid rgba(255,46,136,.3);padding:22px;background:rgba(255,46,136,.04)" style-hover="border-color:#FF2E88;background:rgba(255,46,136,.1)">
+        <div style="font-size:9.5px;letter-spacing:.22em;color:#FF2E88;margin-bottom:14px">SYS_01 · LIVE</div>
+        <h3 style="margin:0 0 12px;font-size:17px;text-transform:uppercase;color:#F2F7FF;letter-spacing:.02em">Quote Engine</h3>
+        <p style="margin:0;font-size:12.5px;line-height:1.8;color:#8FA0B6">Telegram bot. Bangla voice in, print-ready multi-page quotes / bills / challans out. Two profiles. Dockerized on Oracle Cloud.</p>
+      </div>
+      <div style="border:1px solid rgba(255,46,136,.3);padding:22px;background:rgba(255,46,136,.04)" style-hover="border-color:#FF2E88;background:rgba(255,46,136,.1)">
+        <div style="font-size:9.5px;letter-spacing:.22em;color:#FF2E88;margin-bottom:14px">SYS_02 · LIVE</div>
+        <h3 style="margin:0 0 12px;font-size:17px;text-transform:uppercase;color:#F2F7FF;letter-spacing:.02em">Receivables</h3>
+        <p style="margin:0;font-size:12.5px;line-height:1.8;color:#8FA0B6">Admin commands in Telegram, dunning out via WhatsApp + SMS. Postgres on Neon. Self-alerts on send failure.</p>
+      </div>
+      <div style="border:1px solid rgba(0,229,255,.28);padding:22px;background:rgba(0,229,255,.04)" style-hover="border-color:#00E5FF;background:rgba(0,229,255,.1)">
+        <div style="font-size:9.5px;letter-spacing:.22em;color:#00E5FF;margin-bottom:14px">SYS_03 · COMPLETE</div>
+        <h3 style="margin:0 0 12px;font-size:17px;text-transform:uppercase;color:#F2F7FF;letter-spacing:.02em">Ledger Rescue</h3>
+        <p style="margin:0;font-size:12.5px;line-height:1.8;color:#8FA0B6">~12 years of purchase records. Python + pandas, fuzzy SKU dedup. Excel → clean relational database.</p>
+      </div>
+      <div style="border:1px solid rgba(245,255,87,.3);padding:22px;background:rgba(245,255,87,.04)" style-hover="border-color:#F5FF57;background:rgba(245,255,87,.09)">
+        <div style="font-size:9.5px;letter-spacing:.22em;color:#F5FF57;margin-bottom:14px">SYS_04 · BUILDING</div>
+        <h3 style="margin:0 0 12px;font-size:17px;text-transform:uppercase;color:#F2F7FF;letter-spacing:.02em">The Platform</h3>
+        <p style="margin:0;font-size:12.5px;line-height:1.8;color:#8FA0B6">Full POS + business management. Next.js, TypeScript, Tailwind, Prisma, Neon Postgres. In active development.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- values -->
+  <div id="c-values" style="position:relative;border-top:1px solid rgba(255,46,136,.25);border-bottom:1px solid rgba(255,46,136,.25);background:rgba(255,46,136,.03)">
+    <div style="max-width:1440px;margin:0 auto;padding:80px 28px;display:grid;grid-template-columns:1.2fr 1fr;gap:60px;align-items:center">
+      <div>
+        <div style="font-size:10px;letter-spacing:.3em;color:#FF2E88;margin-bottom:22px">▓ CORE DIRECTIVE — IMMUTABLE</div>
+        <p style="margin:0;font-family:'Newsreader',serif;font-size:clamp(21px,2.3vw,29px);line-height:1.5;color:#F2F7FF;font-weight:300;text-wrap:pretty">“The truthful, trustworthy merchant will be with the prophets, the steadfast affirmers of truth, and the martyrs.”</p>
+        <div style="font-size:10px;letter-spacing:.2em;color:#6E7F96;margin-top:18px">PROPHET MUHAMMAD ﷺ · SUNAN AL-TIRMIDHI</div>
+      </div>
+      <div style="display:grid;gap:12px">
+        <div style="display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:baseline;border:1px solid rgba(0,229,255,.22);padding:14px 18px"><span style="font-size:15px;color:#00E5FF;letter-spacing:.08em">AMANAH</span><span style="font-size:13px;color:#B4C4D8">Trustworthiness. It's the name on our sign.</span></div>
+        <div style="display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:baseline;border:1px solid rgba(0,229,255,.22);padding:14px 18px"><span style="font-size:15px;color:#00E5FF;letter-spacing:.08em">SIDQ</span><span style="font-size:13px;color:#B4C4D8">Truthfulness. Real numbers, real timelines.</span></div>
+        <div style="display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:baseline;border:1px solid rgba(0,229,255,.22);padding:14px 18px"><span style="font-size:15px;color:#00E5FF;letter-spacing:.08em">ITQAN</span><span style="font-size:13px;color:#B4C4D8">Excellence. A compressor order or a schema migration — same standard.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="position:relative;max-width:1440px;margin:0 auto;padding:70px 28px">
+    <div style="font-size:10px;letter-spacing:.3em;color:#F5FF57;margin-bottom:18px">▓ BACKGROUND PROCESSES</div>
+    <p style="margin:0;max-width:76ch;font-size:14.5px;line-height:1.9;color:#8FA0B6;text-wrap:pretty">Formula 1 (Ferrari garage, Lewis's side — pray for us), football (Barça, for the heartbreak), Dota 2 for reasons I've stopped defending, heavy rows at the gym, and photography — every photo on this site is mine.</p>
+  </div>
+  <div style="position:relative;border-top:1px solid rgba(0,229,255,.22)">
+    <div style="max-width:1440px;margin:0 auto;padding:26px 28px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:18px;font-size:10px;letter-spacing:.2em;color:#4E5E72">
+      <span>© 2026 MD. ARAFAT HOSSAIN // SESSION ACTIVE</span>
+      <div style="display:flex;gap:24px"><a href="#" style="color:#7D8CA3" style-hover="color:#FF2E88">LINKEDIN</a><a href="#" style="color:#7D8CA3" style-hover="color:#FF2E88">GITHUB</a><a href="#" style="color:#7D8CA3" style-hover="color:#FF2E88">EMAIL</a></div>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ══════════════ SKIN 03 · PIXEL ══════════════ -->
+<sc-if value="{{ isPixel }}" hint-placeholder-val="{{ false }}">
+<div style="min-height:100vh;background:#0E1216;color:#F2E7D5;font-family:'Pixelify Sans',monospace;image-rendering:pixelated">
+  <div style="position:fixed;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 2px,rgba(0,0,0,0) 2px 4px)"></div>
+
+  <div style="position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:11px 24px;background:#0E1216;border-bottom:3px solid #F2E7D5">
+    <div style="display:flex;align-items:center;gap:12px">
+      <span style="display:inline-block;width:12px;height:12px;background:#D98A3F"></span>
+      <span style="font-family:'Press Start 2P',monospace;font-size:11px;color:#F2E7D5">@THEARFT</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:22px;font-family:'Press Start 2P',monospace;font-size:8.5px;color:#8C9BA5">
+      <a href="#p-story" style="color:#8C9BA5" style-hover="color:#6FC8DE">STORY</a>
+      <a href="#p-build" style="color:#8C9BA5" style-hover="color:#6FC8DE">ITEMS</a>
+      <a href="#p-values" style="color:#8C9BA5" style-hover="color:#6FC8DE">CODE</a>
+      <a href="#" style="color:#0E1216;background:#D98A3F;padding:7px 12px;border:2px solid #F2E7D5" style-hover="background:#6FC8DE">TALK</a>
+    </div>
+  </div>
+
+  <div onClick="{{ goNext }}" style="position:fixed;right:0;bottom:0;z-index:74;width:154px;height:154px;cursor:pointer;transition:width .3s steps(6), height .3s steps(6)" style-hover="width:238px;height:238px">
+    <div style="position:absolute;inset:0;clip-path:polygon(100% 0,100% 100%,0 100%);background:linear-gradient(135deg,#0E1216 0%,#1B242C 44%,#D98A3F 45%,#F2E7D5 100%);box-shadow:-14px -14px 0 rgba(0,0,0,.35)"></div>
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+      <div style="transform:translate(21px,23px) rotate(-45deg);transform-origin:50% 50%;text-align:center;white-space:nowrap;font-family:'Press Start 2P',monospace;color:#0D1114">
+        <div style="font-size:7.5px;letter-spacing:.1em;opacity:.8">SWITCH SKIN</div>
+        <div style="font-size:11px;margin-top:7px">PIXEL</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- hero: left-aligned shop scene -->
+  <div style="border-bottom:3px solid #F2E7D5;background:#0E1216">
+    <div style="max-width:1240px;margin:0 auto;padding:120px 24px 56px;display:grid;grid-template-columns:minmax(320px,1.25fr) minmax(0,.75fr);gap:36px;align-items:end">
+      <div>
+        <div style="display:inline-block;font-family:'Press Start 2P',monospace;font-size:8px;color:#0E1216;background:#6FC8DE;padding:7px 10px;margin-bottom:26px">AL-AMIN TRADING ORGANIZATION · GAZIPUR</div>
+        <h1 style="margin:0;font-family:'Press Start 2P',monospace;font-size:clamp(24px,4.4vw,58px);line-height:1.32;color:#F2E7D5;text-shadow:5px 5px 0 #B0503F;overflow-wrap:anywhere">TRUST,<br /><span style="color:#D98A3F">ENGINEERED</span></h1>
+        <div style="margin-top:34px;position:relative;background:#1B242C;border:3px solid #F2E7D5;box-shadow:7px 7px 0 #060809;padding:22px 20px 20px">
+          <span style="position:absolute;top:-14px;left:14px;font-family:'Press Start 2P',monospace;font-size:8px;background:#B0503F;color:#F2E7D5;padding:5px 9px">ARAFAT</span>
+          <p style="margin:0;font-size:18px;line-height:1.65;color:#D8CDBA;max-width:56ch">AI engineer. Head of Imports &amp; Technology at Al-Amin Trading Organization. I build the company's import pipeline and the software that runs it.<span style="color:#D98A3F;animation:blink .9s steps(1) infinite"> ▼</span></p>
+        </div>
+        <div style="margin-top:30px;display:grid;gap:12px;max-width:560px">
+          <a href="#" style="display:flex;align-items:center;gap:14px;background:#1B242C;border:3px solid #6FC8DE;padding:16px 18px;color:#F2E7D5" style-hover="background:#6FC8DE;color:#0E1216">
+            <span style="font-family:'Press Start 2P',monospace;font-size:11px;color:#6FC8DE" style-hover="color:#0E1216">▶</span>
+            <span style="font-family:'Press Start 2P',monospace;font-size:11px">SUPPLIERS &amp; TRADE PARTNERS</span>
+          </a>
+          <a href="#" style="display:flex;align-items:center;gap:14px;background:#1B242C;border:3px solid #D98A3F;padding:16px 18px;color:#F2E7D5" style-hover="background:#D98A3F;color:#0E1216">
+            <span style="font-family:'Press Start 2P',monospace;font-size:11px;color:#D98A3F" style-hover="color:#0E1216">▶</span>
+            <span style="font-family:'Press Start 2P',monospace;font-size:11px">AUTOMATION FOR YOUR SHOP</span>
+          </a>
+        </div>
+      </div>
+      <div style="border:3px solid #F2E7D5;box-shadow:7px 7px 0 #060809;background:#141C22;padding:12px">
+        <div style="aspect-ratio:4/5;background:repeating-linear-gradient(0deg,#1B242C 0 8px,#222E36 8px 16px),repeating-linear-gradient(90deg,rgba(217,138,63,.16) 0 4px,rgba(0,0,0,0) 4px 8px);display:flex;align-items:flex-end;padding:12px">
+          <span style="font-family:'Press Start 2P',monospace;font-size:7.5px;line-height:2;color:#6B7A85">PORTRAIT SPRITE<br />WAREHOUSE SHELVING</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- stat strip -->
+  <div style="max-width:1240px;margin:0 auto;padding:56px 24px 0">
+    <div style="font-family:'Press Start 2P',monospace;font-size:10px;color:#D98A3F;margin-bottom:18px">▪ STATUS</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px">
+      <div style="border:3px solid #2C3841;background:#141C22;padding:16px"><div style="font-family:'Press Start 2P',monospace;font-size:7.5px;color:#6FC8DE;margin-bottom:10px">NAME</div><div style="font-size:18px">MD. ARAFAT HOSSAIN</div></div>
+      <div style="border:3px solid #2C3841;background:#141C22;padding:16px"><div style="font-family:'Press Start 2P',monospace;font-size:7.5px;color:#6FC8DE;margin-bottom:10px">CLASS</div><div style="font-size:18px">HEAD OF IMPORTS &amp; TECHNOLOGY</div></div>
+      <div style="border:3px solid #2C3841;background:#141C22;padding:16px"><div style="font-family:'Press Start 2P',monospace;font-size:7.5px;color:#6FC8DE;margin-bottom:10px">TRAINING</div><div style="font-size:18px">MASTER OF AI · RMIT MELBOURNE</div></div>
+      <div style="border:3px solid #2C3841;background:#141C22;padding:16px"><div style="font-family:'Press Start 2P',monospace;font-size:7.5px;color:#6FC8DE;margin-bottom:10px">PREVIOUS QUEST</div><div style="font-size:18px">STRATEGIC ANALYST · EWN-BD LTD</div></div>
+      <div style="border:3px solid #2C3841;background:#141C22;padding:16px"><div style="font-family:'Press Start 2P',monospace;font-size:7.5px;color:#6FC8DE;margin-bottom:10px">RARE DROP</div><div style="font-size:18px">SPRINGER PAPER · WATER MGMT</div></div>
+      <div style="border:3px solid #D98A3F;background:#1B242C;padding:16px"><div style="font-family:'Press Start 2P',monospace;font-size:7.5px;color:#D98A3F;margin-bottom:10px">SYSTEMS LIVE</div><div style="font-size:18px;color:#7FB069">3 SHIPPED · 1 IN FORGE</div></div>
+    </div>
+  </div>
+
+  <!-- story -->
+  <div id="p-story" style="max-width:1240px;margin:0 auto;padding:56px 24px 0">
+    <div style="font-family:'Press Start 2P',monospace;font-size:10px;color:#D98A3F;margin-bottom:18px">▪ CHAPTER 5 — THE RETURN</div>
+    <div style="position:relative;background:#141C22;border:3px solid #F2E7D5;box-shadow:7px 7px 0 #060809;padding:30px 26px 26px">
+      <span style="position:absolute;top:-14px;left:14px;font-family:'Press Start 2P',monospace;font-size:8px;background:#6FC8DE;color:#0E1216;padding:5px 9px">LOG</span>
+      <p style="margin:0;font-size:clamp(19px,2.3vw,28px);line-height:1.6;color:#F2E7D5;max-width:46ch;text-wrap:pretty">“The most interesting AI problem I could find wasn't in a lab. It was a trading house in Gazipur with twelve years of paper records and a growth plan.”</p>
+      <div style="height:3px;background:#2C3841;margin:24px 0"></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;font-size:16px;line-height:1.75;color:#A9B4BC">
+        <div><span style="color:#D98A3F">CH.1–2 </span>Solar panel out of a calculator, into a bulb. Then the counter — parts, people, pace.</div>
+        <div><span style="color:#D98A3F">CH.3–4 </span>BRAC: robots, driving assistance, a published paper. Melbourne: Master of AI, automation work.</div>
+        <div><span style="color:#D98A3F">CH.6 </span>Now: a direct-import pipeline, full digitalization, and select automation work.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- inventory -->
+  <div id="p-build" style="max-width:1240px;margin:0 auto;padding:56px 24px 0">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:18px">
+      <span style="font-family:'Press Start 2P',monospace;font-size:10px;color:#D98A3F">▪ INVENTORY</span>
+      <span style="font-family:'Press Start 2P',monospace;font-size:7.5px;color:#6B7A85">EVERYTHING I SELL, I ALREADY RUN</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px">
+      <div style="background:#141C22;border:3px solid #2C3841;padding:20px;transition:transform .12s steps(2)" style-hover="border-color:#F2E7D5;transform:translate(-4px,-4px)">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <span style="width:34px;height:34px;flex:none;background:repeating-linear-gradient(45deg,#7FB069 0 5px,#5F8A50 5px 10px);border:2px solid #F2E7D5"></span>
+          <span style="font-family:'Press Start 2P',monospace;font-size:10px;color:#F2E7D5">QUOTE ENGINE</span>
+          <span style="margin-left:auto;font-family:'Press Start 2P',monospace;font-size:7px;color:#7FB069">LIVE</span>
+        </div>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:#A9B4BC">Telegram bot. Speak Bangla, get print-ready multi-page quotes, bills and challans. Two company profiles. Dockerized on Oracle Cloud. Survives rush hour.</p>
+      </div>
+      <div style="background:#141C22;border:3px solid #2C3841;padding:20px;transition:transform .12s steps(2)" style-hover="border-color:#F2E7D5;transform:translate(-4px,-4px)">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <span style="width:34px;height:34px;flex:none;background:repeating-linear-gradient(45deg,#7FB069 0 5px,#5F8A50 5px 10px);border:2px solid #F2E7D5"></span>
+          <span style="font-family:'Press Start 2P',monospace;font-size:10px;color:#F2E7D5">RECEIVABLES</span>
+          <span style="margin-left:auto;font-family:'Press Start 2P',monospace;font-size:7px;color:#7FB069">LIVE</span>
+        </div>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:#A9B4BC">Telegram commands in, WhatsApp and SMS out, Postgres underneath. Polite, relentless, and it tells on itself when a send fails.</p>
+      </div>
+      <div style="background:#141C22;border:3px solid #2C3841;padding:20px;transition:transform .12s steps(2)" style-hover="border-color:#F2E7D5;transform:translate(-4px,-4px)">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <span style="width:34px;height:34px;flex:none;background:repeating-linear-gradient(45deg,#6FC8DE 0 5px,#4A93A6 5px 10px);border:2px solid #F2E7D5"></span>
+          <span style="font-family:'Press Start 2P',monospace;font-size:10px;color:#F2E7D5">LEDGER RESCUE</span>
+          <span style="margin-left:auto;font-family:'Press Start 2P',monospace;font-size:7px;color:#8C9BA5">CLEARED</span>
+        </div>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:#A9B4BC">Twelve years of purchase records. Python and pandas, fuzzy-matched SKU dedup. Excel in, a clean relational database out.</p>
+      </div>
+      <div style="background:#141C22;border:3px solid #2C3841;padding:20px;transition:transform .12s steps(2)" style-hover="border-color:#F2E7D5;transform:translate(-4px,-4px)">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <span style="width:34px;height:34px;flex:none;background:repeating-linear-gradient(45deg,#D98A3F 0 5px,#A5652A 5px 10px);border:2px solid #F2E7D5"></span>
+          <span style="font-family:'Press Start 2P',monospace;font-size:10px;color:#F2E7D5">THE PLATFORM</span>
+          <span style="margin-left:auto;font-family:'Press Start 2P',monospace;font-size:7px;color:#D98A3F">IN FORGE</span>
+        </div>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:#A9B4BC">Full POS and business management for the whole trading house. Next.js, TypeScript, Tailwind, Prisma, Neon Postgres.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- values -->
+  <div id="p-values" style="margin-top:56px;background:#0B0F13;border-top:3px solid #F2E7D5;border-bottom:3px solid #F2E7D5">
+    <div style="max-width:1240px;margin:0 auto;padding:56px 24px">
+      <div style="font-family:'Press Start 2P',monospace;font-size:10px;color:#D98A3F;margin-bottom:26px">▪ THE CODE</div>
+      <p style="margin:0 auto;max-width:38ch;text-align:center;font-family:'Newsreader',serif;font-style:italic;font-size:clamp(21px,2.5vw,31px);line-height:1.5;color:#F2E7D5;text-wrap:pretty">“The truthful, trustworthy merchant will be with the prophets, the steadfast affirmers of truth, and the martyrs.”</p>
+      <div style="text-align:center;font-family:'Press Start 2P',monospace;font-size:7.5px;color:#6B7A85;margin-top:20px;line-height:1.9">PROPHET MUHAMMAD ﷺ · SUNAN AL-TIRMIDHI</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:44px">
+        <div style="background:#141C22;border:3px solid #2C3841;padding:20px"><div style="height:8px;background:repeating-linear-gradient(90deg,#D98A3F 0 4px,#0E1216 4px 8px);margin:-20px -20px 18px"></div><div style="font-family:'Press Start 2P',monospace;font-size:11px;color:#6FC8DE;margin-bottom:14px">AMANAH</div><p style="margin:0;font-size:16px;line-height:1.7;color:#D8CDBA">Trustworthiness. It's the name on our sign.</p></div>
+        <div style="background:#141C22;border:3px solid #2C3841;padding:20px"><div style="height:8px;background:repeating-linear-gradient(90deg,#D98A3F 0 4px,#0E1216 4px 8px);margin:-20px -20px 18px"></div><div style="font-family:'Press Start 2P',monospace;font-size:11px;color:#6FC8DE;margin-bottom:14px">SIDQ</div><p style="margin:0;font-size:16px;line-height:1.7;color:#D8CDBA">Truthfulness. Real numbers, real timelines.</p></div>
+        <div style="background:#141C22;border:3px solid #2C3841;padding:20px"><div style="height:8px;background:repeating-linear-gradient(90deg,#D98A3F 0 4px,#0E1216 4px 8px);margin:-20px -20px 18px"></div><div style="font-family:'Press Start 2P',monospace;font-size:11px;color:#6FC8DE;margin-bottom:14px">ITQAN</div><p style="margin:0;font-size:16px;line-height:1.7;color:#D8CDBA">Excellence. A compressor order or a schema migration — same standard.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width:1240px;margin:0 auto;padding:52px 24px">
+    <div style="font-family:'Press Start 2P',monospace;font-size:10px;color:#D98A3F;margin-bottom:16px">▪ SIDE QUESTS</div>
+    <p style="margin:0;max-width:70ch;font-size:17px;line-height:1.85;color:#A9B4BC;text-wrap:pretty">Formula 1 (Ferrari garage, Lewis's side — pray for us), football (Barça, for the heartbreak), Dota 2 for reasons I've stopped defending, heavy rows at the gym, and photography — every photo on this site is mine.</p>
+  </div>
+  <div style="border-top:3px solid #2C3841">
+    <div style="max-width:1240px;margin:0 auto;padding:22px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;font-family:'Press Start 2P',monospace;font-size:7.5px;color:#6B7A85">
+      <span>© 2026 MD. ARAFAT HOSSAIN</span>
+      <div style="display:flex;gap:20px"><a href="#" style="color:#8C9BA5" style-hover="color:#D98A3F">LINKEDIN</a><a href="#" style="color:#8C9BA5" style-hover="color:#D98A3F">GITHUB</a><a href="#" style="color:#8C9BA5" style-hover="color:#D98A3F">EMAIL</a></div>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;startTheme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;instrument&quot;,&quot;cyber&quot;,&quot;pixel&quot;],&quot;default&quot;:&quot;instrument&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Skins&quot;},&quot;glitchMs&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:220,&quot;max&quot;:1400,&quot;step&quot;:20,&quot;default&quot;:620,&quot;unit&quot;:&quot;ms&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Transition&quot;},&quot;instantSwitch&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Transition&quot;}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { theme: props.startTheme || 'instrument', glitching: false };
+  }
+  componentDidMount() {
+    this._key = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === '1') this.go('instrument');
+      if (e.key === '2') this.go('cyber');
+      if (e.key === '3') this.go('pixel');
+    };
+    window.addEventListener('keydown', this._key);
+  }
+  componentWillUnmount() { clearTimeout(this._t1); clearTimeout(this._t2); window.removeEventListener('keydown', this._key); }
+  go(t) {
+    if (t === this.state.theme || this.state.glitching) return;
+    const skip = this.props.instantSwitch === true;
+    if (skip) { this.setState({ theme: t }); window.scrollTo(0, 0); return; }
+    const dur = Math.max(220, Math.round((this.props.glitchMs ?? 620)));
+    this.setState({ glitching: true });
+    this._t1 = setTimeout(() => { this.setState({ theme: t }); window.scrollTo(0, 0); }, Math.round(dur * 0.45));
+    this._t2 = setTimeout(() => this.setState({ glitching: false }), dur);
+  }
+  renderVals() {
+    const t = this.state.theme;
+    return {
+      isInstrument: t === 'instrument',
+      isCyber: t === 'cyber',
+      isPixel: t === 'pixel',
+      glitching: this.state.glitching,
+      pickInstrument: () => this.go('instrument'),
+      pickCyber: () => this.go('cyber'),
+      pickPixel: () => this.go('pixel'),
+      goNext: () => this.go(t === 'instrument' ? 'cyber' : t === 'cyber' ? 'pixel' : 'instrument')
+    };
+  }
+}
+</script>
+</body>
+</html>

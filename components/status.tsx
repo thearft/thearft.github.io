@@ -1,30 +1,32 @@
-type StatusBadgeProps = {
-  state: "running" | "in-build";
-  label?: string;
+import { Lex } from "@/components/skin";
+
+type State = "running" | "in-build" | "complete";
+
+/** Each skin names the same three states in its own dialect. */
+const WORDS: Record<State, { instrument: string; cyber: string; pixel: string }> = {
+  running: { instrument: "RUNNING", cyber: "LIVE", pixel: "LIVE" },
+  "in-build": { instrument: "IN BUILD", cyber: "BUILD", pixel: "IN FORGE" },
+  complete: { instrument: "COMPLETE", cyber: "COMPLETE", pixel: "CLEARED" },
 };
 
-export function StatusBadge({ state, label }: StatusBadgeProps) {
-  if (state === "running") {
-    return (
-      <span className="flex items-center gap-2">
-        <span
-          aria-hidden
-          className="size-1.5 rounded-full bg-ice shadow-[0_0_8px_rgba(169,215,232,0.5)]"
-        />
-        <span className="font-mono text-[10.5px] tracking-[0.16em] text-ice">
-          {label ?? "RUNNING"}
-        </span>
-      </span>
-    );
-  }
+const TONE: Record<State, { text: string; dot: string }> = {
+  running: { text: "text-ok", dot: "bg-ok" },
+  "in-build": { text: "text-accent-3", dot: "bg-accent-3" },
+  complete: { text: "text-muted", dot: "bg-muted" },
+};
+
+export function StatusBadge({ state, label }: { state: State; label?: string }) {
+  const tone = TONE[state];
   return (
     <span className="flex items-center gap-2">
       <span
         aria-hidden
-        className="size-1.5 animate-pulse-soft rounded-full bg-copper-soft motion-reduce:animate-none"
+        className={`size-1.5 flex-none ${tone.dot} ${
+          state === "running" ? "rounded-full" : ""
+        } ${state === "in-build" ? "animate-blink motion-reduce:animate-none" : ""}`}
       />
-      <span className="font-mono text-[10.5px] tracking-[0.16em] text-copper-soft">
-        {label ?? "IN BUILD"}
+      <span className={`t-label-sm ${tone.text}`}>
+        {label ?? <Lex {...WORDS[state]} />}
       </span>
     </span>
   );

@@ -21,54 +21,49 @@ const PILLARS = [
 
 export function Values() {
   return (
-    <section
-      id="values"
-      className="mx-auto max-w-[1160px] scroll-mt-14 px-[clamp(20px,4vw,40px)] py-[clamp(80px,11vh,130px)]"
-    >
+    <section id="values" className="page scroll-mt-14 py-[clamp(72px,10vh,120px)]">
       <SectionHeading
-        label="WHAT I RUN ON"
+        label={{
+          instrument: "WHAT I RUN ON",
+          cyber: "CORE DIRECTIVE — IMMUTABLE",
+          pixel: "THE CODE",
+        }}
         index="03"
-        className="mb-[clamp(48px,7vh,72px)]"
+        className="mb-[clamp(40px,6vh,64px)]"
       />
 
-      {/* Translation confirmed by Arafat 2026-07-03 (CLAUDE.md §2.4) —
-          do not restyle or paraphrase. */}
+      {/* Translation confirmed by Arafat 2026-07-03 (CLAUDE.md §2.4) — do not
+          restyle or paraphrase. The hadith stays in the serif in every skin. */}
       <figure data-reveal className="mx-auto max-w-[780px] text-center">
-        <blockquote className="font-display text-[clamp(21px,2.5vw,30px)] font-normal italic leading-[1.5] text-quote text-pretty">
-          <span aria-hidden className="text-copper">
+        <blockquote className="text-pretty font-quote text-[clamp(21px,2.5vw,31px)] font-light italic leading-[1.5] text-quote">
+          <span aria-hidden className="text-accent-2">
             “
           </span>
           The truthful, trustworthy merchant will be with the prophets, the
           steadfast affirmers of truth, and the martyrs.
-          <span aria-hidden className="text-copper">
+          <span aria-hidden className="text-accent-2">
             ”
           </span>
         </blockquote>
-        <figcaption className="mt-[18px] font-mono text-[10.5px] tracking-[0.2em] text-steel">
+        <figcaption className="t-label-sm mt-5 text-dim">
           PROPHET MUHAMMAD ﷺ — SUNAN AL-TIRMIDHI
         </figcaption>
       </figure>
 
-      <div className="mt-[clamp(52px,8vh,80px)] grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-[clamp(36px,5vw,56px)]">
+      <div className="mt-[clamp(48px,7vh,76px)] grid grid-cols-[repeat(auto-fit,minmax(min(100%,270px),1fr))] gap-[clamp(18px,4vw,48px)]">
         {PILLARS.map((pillar, i) => (
           <div
             key={pillar.name}
             data-reveal
             style={i > 0 ? revealDelay(i * 90) : undefined}
-            className="flex flex-col gap-3.5"
+            className="pillar"
           >
-            <span aria-hidden className="h-px w-6 bg-copper" />
+            <span aria-hidden className="pillar-bar" />
             <div>
-              <h3 className="font-display text-[26px] font-normal text-cream">
-                {pillar.name}
-              </h3>
-              <span className="mt-1.5 block font-mono text-[10.5px] tracking-[0.2em] text-steel-dim">
-                {pillar.tag}
-              </span>
+              <h3 className="t-h3 text-fg">{pillar.name}</h3>
+              <span className="t-label-sm mt-1.5 block text-dim">{pillar.tag}</span>
             </div>
-            <p className="text-[15.5px] font-light leading-[1.7] text-body">
-              {pillar.body}
-            </p>
+            <p className="t-body text-body">{pillar.body}</p>
           </div>
         ))}
       </div>

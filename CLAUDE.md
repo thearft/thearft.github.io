@@ -214,10 +214,26 @@ fully. If an animation would make the site feel AI-generated, cut it.
 **If arriving via a Claude Design handoff bundle:** treat the bundle as the visual
 direction; this file still governs content, rules, copy, and stack.
 
-Use the claude_design MCP (https://api.anthropic.com/v1/design/mcp, auth via /design-login) to import this project:
-https://claude.ai/design/p/cb7eeb27-bc0c-4a7d-adb8-56bbc5a5efca?file=thearft+Homepage.dc.html
+**Three skins (current direction, approved 2026-08-30).** The site ships three
+visual skins behind one switcher — a corner "peel" bottom-right, plus keys 1/2/3:
 
-Implement: thearft Homepage.dc.html
+1. **INSTRUMENT** — the default, and the one suppliers land on. The direction
+   described above: ice + copper on cold charcoal. The guardrails in this section
+   govern *this* skin.
+2. **CYBER** — terminal/HUD; cyan + magenta on near-black, grid and scanlines.
+3. **PIXEL** — 16-bit shopfront; cream + orange, 3px slabs, hard shadows.
+
+CYBER and PIXEL are deliberate, Arafat-commissioned alternates, not drift — do not
+"correct" them toward the INSTRUMENT guardrails. What still binds all three: the
+section order, suppliers-first doors, approved copy verbatim, Arafat's photographs
+only, and WCAG AA. Full spec in `docs/design/README.md`.
+
+Source of truth: `docs/design/thearft-three-skins.dc.html`, imported via the
+claude_design MCP (https://api.anthropic.com/v1/design/mcp, auth via /design-login)
+from https://claude.ai/design/p/d3f7f426-6296-4ec8-829d-980577d763da?file=thearft+-+Three+Skins.dc.html
+
+The earlier single-skin handoff (project `cb7eeb27`, `thearft-homepage.dc.html`) is
+superseded; INSTRUMENT is its descendant.
 
 ---
 

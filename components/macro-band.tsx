@@ -8,7 +8,7 @@ const MACRO_PHOTO: string | null = "/images/parts-macro.jpg";
 /** Full-bleed band between story and systems. Decorative. */
 export function MacroBand() {
   return (
-    <div aria-hidden className="border-t border-ice/10">
+    <div aria-hidden className="rule-t">
       {MACRO_PHOTO ? (
         <ImageSlot
           brief="parts macro — compressors · capacitors · copper fittings"
