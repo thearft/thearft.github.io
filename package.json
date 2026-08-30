@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "handoff": "npm run build && python3 scripts/build-handoff.py"
   },
   "dependencies": {
     "next": "^15.3.0",
