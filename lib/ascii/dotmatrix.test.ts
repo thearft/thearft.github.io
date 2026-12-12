@@ -38,3 +38,9 @@ test("rows contain only # and spaces, and cells match", () => {
 test("empty or whitespace text gives no rows", () => {
   assert.deepEqual(layoutDotMatrix("   ", 80, { scale: 1, bold: false }).rows, []);
 });
+
+test("bold drops before a word is hard-broken", () => {
+  const out = layoutDotMatrix("OPPORTUNITY.", 88, { scale: 1, bold: true });
+  assert.equal(out.rows.length, 7, "should stay on one line");
+  assert.ok(maxLen(out.rows) <= 88);
+});

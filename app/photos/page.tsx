@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
-import { arrowLink } from "@/components/cta";
+import { AsciiFrame } from "@/components/ascii/frame";
+import { DotMatrix } from "@/components/ascii/dot-matrix";
+import { ArrowLink } from "@/components/cta";
 import { SectionHeading } from "@/components/section-heading";
 import { revealDelay } from "@/lib/reveal";
 
@@ -108,7 +109,7 @@ function PhotoFrame({
       style={delay ? revealDelay(delay) : undefined}
       className={center ? "mx-auto w-full max-w-[560px]" : undefined}
     >
-      <div className="rule rule-strong p-2.5">
+      <AsciiFrame label={frame.label.split(" · ")[0]} bodyClassName="py-2">
         <div className={`relative ${frame.aspect}`}>
           <Image
             src={frame.src}
@@ -119,7 +120,7 @@ function PhotoFrame({
             className="object-cover [filter:saturate(0.82)_contrast(1.04)]"
           />
         </div>
-      </div>
+      </AsciiFrame>
       <figcaption className="mt-3 flex flex-col gap-1.5">
         <span className="t-label-sm text-dim">
           {frame.label}
@@ -134,29 +135,23 @@ function PhotoFrame({
 
 export default function PhotosPage() {
   return (
-    <section className="mx-auto max-w-[920px] px-[var(--gutter)] py-[clamp(56px,9vh,110px)]">
+    <section className="a-texture mx-auto max-w-[920px] px-[var(--gutter)] py-[clamp(56px,9vh,110px)]">
       {/* Header */}
       <div className="mb-[clamp(56px,8vh,88px)] flex flex-col items-start gap-[clamp(22px,3vh,30px)]">
         <p data-reveal className="flex items-baseline gap-3">
-          <span
-            aria-hidden
-            data-only="instrument pixel"
-            className="h-px w-11 flex-none -translate-y-[3px] bg-accent-2"
-          />
           <span className="t-label text-muted">
-            <span data-only="cyber" className="text-accent">
-              ▓{" "}
-            </span>
+            <span aria-hidden className="text-accent-2">+-- </span>
             /PHOTOS — FIELD NOTES
           </span>
         </p>
-        <h1
-          data-reveal
-          style={revealDelay(70)}
-          className="t-h1 text-balance text-fg"
-        >
-          Different sky, same habit.
-        </h1>
+        <div data-reveal style={revealDelay(70)} className="w-full">
+          <DotMatrix
+            blocks={[
+              { text: "Different sky,", tone: "fg" },
+              { text: "same habit.", tone: "ice" },
+            ]}
+          />
+        </div>
         <p
           data-reveal
           style={revealDelay(140)}
@@ -173,11 +168,7 @@ export default function PhotosPage() {
 
       {/* Chapter 01 — Melbourne */}
       <SectionHeading
-        label={{
-          instrument: "CHAPTER 01 — MELBOURNE, AUTUMN",
-          cyber: "ARCHIVE 01 — MELBOURNE, AUTUMN",
-          pixel: "CHAPTER 01 — MELBOURNE, AUTUMN",
-        }}
+        label="CHAPTER 01 — MELBOURNE, AUTUMN"
         index="37°S"
         className="mb-[clamp(28px,4vh,40px)]"
       />
@@ -199,11 +190,7 @@ export default function PhotosPage() {
 
       {/* Chapter 02 — Gazipur */}
       <SectionHeading
-        label={{
-          instrument: "CHAPTER 02 — GAZIPUR, MONSOON",
-          cyber: "ARCHIVE 02 — GAZIPUR, MONSOON",
-          pixel: "CHAPTER 02 — GAZIPUR, MONSOON",
-        }}
+        label="CHAPTER 02 — GAZIPUR, MONSOON"
         index="23°N"
         className="mb-[clamp(28px,4vh,40px)] mt-[clamp(72px,10vh,110px)]"
       />
@@ -233,9 +220,9 @@ export default function PhotosPage() {
           The gear changed cities.{" "}
           <em className="accent-em italic text-accent">The habit didn’t.</em>
         </p>
-        <Link data-reveal style={revealDelay(90)} href="/" className={arrowLink}>
-          BACK TO THE HOMEPAGE&nbsp;&nbsp;→
-        </Link>
+        <ArrowLink data-reveal style={revealDelay(90)} href="/">
+          BACK TO THE HOMEPAGE
+        </ArrowLink>
       </div>
     </section>
   );

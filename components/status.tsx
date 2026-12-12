@@ -1,33 +1,30 @@
-import { Lex } from "@/components/skin";
-
 type State = "running" | "in-build" | "complete";
 
-/** Each skin names the same three states in its own dialect. */
-const WORDS: Record<State, { instrument: string; cyber: string; pixel: string }> = {
-  running: { instrument: "RUNNING", cyber: "LIVE", pixel: "LIVE" },
-  "in-build": { instrument: "IN BUILD", cyber: "BUILD", pixel: "IN FORGE" },
-  complete: { instrument: "COMPLETE", cyber: "COMPLETE", pixel: "CLEARED" },
+const WORDS: Record<State, string> = {
+  running: "RUNNING",
+  "in-build": "IN BUILD",
+  complete: "COMPLETE",
 };
 
-const TONE: Record<State, { text: string; dot: string }> = {
-  running: { text: "text-ok", dot: "bg-ok" },
-  "in-build": { text: "text-accent-3", dot: "bg-accent-3" },
-  complete: { text: "text-muted", dot: "bg-muted" },
+const TONE: Record<State, string> = {
+  running: "text-ok",
+  "in-build": "text-accent-3",
+  complete: "text-muted",
 };
 
+/** "[ RUNNING ]" — the in-build cursor blinks (off under reduced motion). */
 export function StatusBadge({ state, label }: { state: State; label?: string }) {
-  const tone = TONE[state];
   return (
-    <span className="flex items-center gap-2">
-      <span
-        aria-hidden
-        className={`size-1.5 flex-none ${tone.dot} ${
-          state === "running" ? "rounded-full" : ""
-        } ${state === "in-build" ? "animate-blink motion-reduce:animate-none" : ""}`}
-      />
-      <span className={`t-label-sm ${tone.text}`}>
-        {label ?? <Lex {...WORDS[state]} />}
-      </span>
+    <span className={`t-label-sm whitespace-nowrap ${TONE[state]}`}>
+      <span aria-hidden>[ </span>
+      {state === "running" ? <span aria-hidden>* </span> : null}
+      {label ?? WORDS[state]}
+      {state === "in-build" ? (
+        <span aria-hidden className="animate-blink motion-reduce:animate-none">
+          _
+        </span>
+      ) : null}
+      <span aria-hidden> ]</span>
     </span>
   );
 }

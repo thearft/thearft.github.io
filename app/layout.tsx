@@ -1,63 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Geist,
-  Geist_Mono,
-  IBM_Plex_Mono,
-  Newsreader,
-  Pixelify_Sans,
-  Press_Start_2P,
-} from "next/font/google";
+import { IBM_Plex_Mono, Newsreader } from "next/font/google";
 import { RevealManager } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
-import { SkinSwitcher } from "@/components/skin-switcher";
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/lib/site";
-import { DEFAULT_SKIN, SKIN_STORAGE_KEY } from "@/lib/skins";
 import "./globals.css";
 
-/* ——— INSTRUMENT (the default skin) — preloaded ——— */
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  display: "swap",
-});
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
+/* Plex Mono carries the whole site; Newsreader is kept only for the hadith. */
 const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
-/* ——— CYBER and PIXEL — not preloaded. The @font-face rules ship, but the
-   browser only fetches these faces once a skin that uses them is active, so
-   a first visit on the default skin pays nothing for them. ——— */
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
-  display: "swap",
-  preload: false,
-});
-
-const pixelify = Pixelify_Sans({
-  variable: "--font-pixelify",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-});
-
-const pressStart = Press_Start_2P({
-  variable: "--font-press-start",
-  subsets: ["latin"],
-  weight: "400",
+  style: ["italic"],
+  weight: ["300"],
   display: "swap",
   preload: false,
 });
@@ -88,16 +49,10 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-/* No-flash bootstrap, before first paint:
-   1. mark JS present (reveal styles apply only under html.js);
-   2. restore the stored skin onto <html data-skin>, so a returning visitor
-      never sees the default skin flash past;
-   3. reveal everything after 1.8s if hydration never arrives, so content
-      can never stay hidden. */
+/* Before first paint: mark JS present (reveal styles apply only under
+   html.js), and reveal everything after 1.8s if hydration never arrives. */
 const bootstrap =
   "(function(){var d=document.documentElement;d.classList.add('js');" +
-  `try{var s=localStorage.getItem('${SKIN_STORAGE_KEY}');` +
-  "if(s==='instrument'||s==='cyber'||s==='pixel')d.dataset.skin=s;}catch(e){}" +
   "setTimeout(function(){if(!d.classList.contains('io-live'))" +
   "d.classList.add('reveal-all');},1800);})();";
 
@@ -107,8 +62,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-skin={DEFAULT_SKIN}
-      className={`${newsreader.variable} ${geistSans.variable} ${plexMono.variable} ${geistMono.variable} ${pixelify.variable} ${pressStart.variable}`}
+      suppressHydrationWarning
+      className={`${plexMono.variable} ${newsreader.variable}`}
     >
       <body className="bg-bg font-body text-fg antialiased">
         <script dangerouslySetInnerHTML={{ __html: bootstrap }} />
@@ -122,7 +77,6 @@ export default function RootLayout({
         <main id="main">{children}</main>
         <SiteFooter />
         <RevealManager />
-        <SkinSwitcher />
       </body>
     </html>
   );

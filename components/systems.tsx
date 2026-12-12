@@ -1,7 +1,6 @@
-import Link from "next/link";
-import { arrowLink } from "@/components/cta";
+import { AsciiFrame } from "@/components/ascii/frame";
+import { ArrowLink } from "@/components/cta";
 import { SectionHeading } from "@/components/section-heading";
-import { Lex } from "@/components/skin";
 import { StatusBadge } from "@/components/status";
 import { revealDelay } from "@/lib/reveal";
 
@@ -53,11 +52,7 @@ export function Systems() {
     <section id="systems" className="rule-y scroll-mt-14 bg-band">
       <div className="page py-[clamp(64px,9vh,110px)]">
         <SectionHeading
-          label={{
-            instrument: "WHAT I'M BUILDING",
-            cyber: "DEPLOYED SYSTEMS [03]",
-            pixel: "INVENTORY",
-          }}
+          label="WHAT I'M BUILDING"
           index="02"
           as="div"
           className="mb-[clamp(26px,4vh,38px)]"
@@ -74,30 +69,25 @@ export function Systems() {
 
         <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,290px),1fr))] gap-[clamp(14px,2vw,20px)]">
           {SYSTEMS.map((system, i) => (
-            <li
+            <AsciiFrame
+              as="li"
               key={system.id}
               data-reveal
               style={i > 0 ? revealDelay(i * 90) : undefined}
-              className="skin-card flex flex-col gap-3.5 rounded-skin p-[clamp(22px,3vw,34px)]"
+              card
+              label={system.id}
+              bodyClassName="flex h-full flex-col gap-3.5 py-[clamp(16px,2.4vw,26px)]"
             >
-              <div className="flex items-center justify-between gap-3">
-                <span className="t-label-sm text-accent-2">{system.id}</span>
-                <StatusBadge state={system.state} />
-              </div>
+              <StatusBadge state={system.state} />
               <h3 className="t-h3 text-fg">{system.name}</h3>
               <p className="t-body text-body">{system.body}</p>
-            </li>
+            </AsciiFrame>
           ))}
         </ul>
 
-        <Link data-reveal href="/build" className={`mt-9 inline-block ${arrowLink}`}>
-          <Lex
-            instrument="SEE HOW THEY’RE BUILT"
-            cyber="INSPECT BUILDS"
-            pixel="EXAMINE ITEMS"
-          />
-          &nbsp;&nbsp;→
-        </Link>
+        <ArrowLink data-reveal href="/build" className="mt-9 inline-block">
+          SEE HOW THEY’RE BUILT
+        </ArrowLink>
       </div>
     </section>
   );

@@ -121,9 +121,11 @@ export function layoutDotMatrix(
   const words = text.toUpperCase().split(/\s+/).filter(Boolean);
   if (!words.length || cols < 1) return { rows: [], cells: [], scale: opts.scale, width: 0 };
 
-  const { bold } = opts;
+  let { bold } = opts;
   let s: 1 | 2 = opts.scale;
   if (s === 2 && words.some((w) => runW(w, 2, bold) > cols)) s = 1;
+  // Thin strokes before broken words: a split word reads worse than a lighter one.
+  if (bold && words.some((w) => runW(w, s, true) > cols)) bold = false;
 
   const pieces = words.flatMap((w) =>
     runW(w, s, bold) > cols ? hardBreak(w, cols, s, bold) : [w],

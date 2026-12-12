@@ -38,7 +38,6 @@ export function ImageSlot({
       </div>
     );
   }
-  const tick = "absolute size-2.5 border-accent/20";
   return (
     <div
       role="img"
@@ -47,14 +46,12 @@ export function ImageSlot({
     >
       <span
         aria-hidden
-        className="absolute inset-0 bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.028)_0_9px,rgba(0,0,0,0)_9px_18px)]"
-      />
-      <span aria-hidden className={`${tick} left-3 top-3 border-l border-t`} />
-      <span aria-hidden className={`${tick} right-3 top-3 border-r border-t`} />
-      <span aria-hidden className={`${tick} bottom-3 left-3 border-b border-l`} />
-      <span aria-hidden className={`${tick} bottom-3 right-3 border-b border-r`} />
-      <span className="t-label-sm relative max-w-[92%] uppercase text-dim">
-        {brief}
+        className="absolute inset-0 overflow-hidden break-all whitespace-normal font-label text-[11px] leading-[16px] text-dim/30"
+      >
+        {"/  ".repeat(600)}
+      </span>
+      <span className="t-label-sm relative max-w-[92%] bg-surface-2 uppercase text-dim">
+        [ PHOTO PENDING ] {brief}
       </span>
     </div>
   );

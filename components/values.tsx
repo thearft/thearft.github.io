@@ -1,3 +1,4 @@
+import { AsciiFrame } from "@/components/ascii/frame";
 import { SectionHeading } from "@/components/section-heading";
 import { revealDelay } from "@/lib/reveal";
 
@@ -23,18 +24,20 @@ export function Values() {
   return (
     <section id="values" className="page scroll-mt-14 py-[clamp(72px,10vh,120px)]">
       <SectionHeading
-        label={{
-          instrument: "WHAT I RUN ON",
-          cyber: "CORE DIRECTIVE — IMMUTABLE",
-          pixel: "THE CODE",
-        }}
+        label="WHAT I RUN ON"
         index="03"
         className="mb-[clamp(40px,6vh,64px)]"
       />
 
       {/* Translation confirmed by Arafat 2026-07-03 (CLAUDE.md §2.4) — do not
           restyle or paraphrase. The hadith stays in the serif in every skin. */}
-      <figure data-reveal className="mx-auto max-w-[780px] text-center">
+      <AsciiFrame
+        data-reveal
+        tone="ice"
+        className="mx-auto max-w-[840px]"
+        bodyClassName="px-[clamp(20px,4vw,48px)] py-[clamp(24px,4vw,40px)]"
+      >
+      <figure className="text-center">
         <blockquote className="text-pretty font-quote text-[clamp(21px,2.5vw,31px)] font-light italic leading-[1.5] text-quote">
           <span aria-hidden className="text-accent-2">
             “
@@ -49,22 +52,24 @@ export function Values() {
           PROPHET MUHAMMAD ﷺ — SUNAN AL-TIRMIDHI
         </figcaption>
       </figure>
+      </AsciiFrame>
 
       <div className="mt-[clamp(48px,7vh,76px)] grid grid-cols-[repeat(auto-fit,minmax(min(100%,270px),1fr))] gap-[clamp(18px,4vw,48px)]">
         {PILLARS.map((pillar, i) => (
-          <div
+          <AsciiFrame
             key={pillar.name}
             data-reveal
             style={i > 0 ? revealDelay(i * 90) : undefined}
-            className="pillar"
+            tone="copper"
+            label={String(i + 1).padStart(2, "0")}
+            bodyClassName="flex h-full flex-col gap-3.5 py-5"
           >
-            <span aria-hidden className="pillar-bar" />
             <div>
               <h3 className="t-h3 text-fg">{pillar.name}</h3>
               <span className="t-label-sm mt-1.5 block text-dim">{pillar.tag}</span>
             </div>
             <p className="t-body text-body">{pillar.body}</p>
-          </div>
+          </AsciiFrame>
         ))}
       </div>
     </section>

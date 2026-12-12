@@ -14,15 +14,10 @@ export function SiteFooter() {
 
   return (
     <footer className="rule-t mt-[clamp(48px,8vh,90px)]">
-      {/* Bottom padding clears the fixed skin peel (132px, 154px at sm) so it
-          can never sit on top of the footer links. */}
-      <div className="page flex flex-col gap-4 pb-[156px] pt-9 sm:pb-[182px]">
+      <div className="page flex flex-col gap-4 pb-14 pt-10">
         <div className="flex flex-wrap items-baseline justify-between gap-6">
-          <span className="t-label text-dim">
-            © THEARFT
-            <span data-only="cyber">{" // SESSION ACTIVE"}</span>
-          </span>
-          <div className="flex flex-wrap gap-7">
+          <span className="t-label text-dim">(c) THEARFT</span>
+          <div className="flex flex-wrap gap-5">
             {links.map((link) => (
               <a
                 key={link.label}
@@ -30,9 +25,11 @@ export function SiteFooter() {
                 {...(link.external
                   ? { target: "_blank", rel: "noopener noreferrer" }
                   : {})}
-                className="t-label text-muted transition-colors duration-300 hover:text-accent-2"
+                className="t-label px-1 text-muted transition-colors duration-200 hover:bg-accent-2 hover:text-on-accent"
               >
+                <span aria-hidden className="text-dim">[ </span>
                 {link.label}
+                <span aria-hidden className="text-dim"> ]</span>
               </a>
             ))}
           </div>

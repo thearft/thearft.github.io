@@ -1,163 +1,79 @@
+import { AsciiField } from "@/components/ascii/field";
+import { AsciiFrame } from "@/components/ascii/frame";
+import { DotMatrix } from "@/components/ascii/dot-matrix";
 import { Cta } from "@/components/cta";
 import { ImageSlot } from "@/components/image-slot";
-import { Lex } from "@/components/skin";
 import { revealDelay } from "@/lib/reveal";
-
-/* CYBER's right rail. Facts only, all from CLAUDE.md §5. */
-const TELEMETRY = [
-  { name: "QUOTE_ENGINE", state: "LIVE", tone: "text-accent" },
-  { name: "RECEIVABLES", state: "LIVE", tone: "text-accent" },
-  { name: "LEDGER_RESCUE", state: "DONE", tone: "text-muted" },
-  { name: "PLATFORM", state: "BUILD", tone: "text-accent-3" },
-];
 
 export function Hero() {
   return (
-    <section
-      id="top"
-      className="page pb-[clamp(40px,6vh,64px)] pt-[clamp(48px,8vh,96px)]"
-    >
-      <div className="hero-grid">
-        {/* ——— CYBER only: the IDENT rail ——— */}
-        <div
-          data-only="cyber"
-          data-reveal
-          className="rule-l border-l-2 border-accent-2 pl-3.5"
-        >
-          <p className="t-label-sm text-accent-2">◤ IDENT</p>
-          <p className="t-label-sm text-dim">
-            MD. ARAFAT HOSSAIN
-            <br />
-            HEAD OF IMPORTS
-            <br />
-            &amp; TECHNOLOGY
-          </p>
-          <p className="t-label-sm mt-4 text-accent">◤ ORG</p>
-          <p className="t-label-sm text-dim">
-            AL-AMIN TRADING
-            <br />
-            ORGANIZATION
-          </p>
-        </div>
+    <section id="top" className="relative isolate overflow-hidden">
+      <AsciiField />
+      <div className="page relative flex flex-col items-start gap-[22px] pb-[clamp(40px,6vh,64px)] pt-[clamp(28px,5vh,56px)]">
+        <p data-reveal data-solid className="t-label bg-bg/85 pr-2 text-muted">
+          <span aria-hidden className="text-accent-2">
+            +--{" "}
+          </span>
+          MD. ARAFAT HOSSAIN — HEAD OF IMPORTS &amp; TECHNOLOGY, AL-AMIN TRADING
+          ORGANIZATION
+        </p>
 
-        {/* ——— The headline column ——— */}
-        <div className="flex flex-col items-start gap-[clamp(20px,3vh,28px)]">
-          <p data-reveal className="flex items-baseline gap-3">
-            <span
-              aria-hidden
-              data-only="instrument pixel"
-              className="h-px w-11 flex-none -translate-y-[3px] bg-accent-2"
-            />
-            <span className="t-label text-muted">
-              <span data-only="cyber" className="text-accent">
-                ▓{" "}
-              </span>
-              MD. ARAFAT HOSSAIN — HEAD OF IMPORTS &amp; TECHNOLOGY, AL-AMIN
-              TRADING ORGANIZATION
-            </span>
-          </p>
+        <DotMatrix
+          live
+          className="w-full"
+          blocks={[
+            { text: "Most people leave home to chase opportunity.", tone: "muted" },
+            { text: "I studied AI in Melbourne to", tone: "fg" },
+            { text: "bring it back.", tone: "ice", scale: 2, bold: false },
+          ]}
+        />
 
-          <h1 data-reveal style={revealDelay(70)} className="t-h1 text-balance">
-            <span className="block text-muted">
-              Most people leave home to chase opportunity.
-            </span>
-            <span className="block text-fg">
-              I studied AI in Melbourne to{" "}
-              <em className="accent-em italic text-accent">bring it back.</em>
-              <span
-                aria-hidden
-                data-only="cyber"
-                className="animate-blink text-accent-2 motion-reduce:animate-none"
-              >
-                _
-              </span>
-            </span>
-          </h1>
-
-          <div
-            data-reveal
-            style={revealDelay(160)}
-            className="skin-dialog max-w-[58ch]"
-          >
-            <span
-              aria-hidden
-              data-only="pixel"
-              className="skin-tab t-label-sm bg-accent-2"
+        <div className="mt-2.5 grid w-full items-start gap-[clamp(32px,4vw,56px)] min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
+          <div className="flex flex-col items-start gap-7">
+            <p
+              data-reveal
+              data-solid
+              style={revealDelay(160)}
+              className="t-body max-w-[58ch] bg-bg/85 text-body"
             >
-              ARAFAT
-            </span>
-            <p className="t-body text-body">
-              <span aria-hidden data-only="cyber" className="text-accent-2">
-                &gt;{" "}
-              </span>
-              I lead Al-Amin Trading Organization’s expansion into direct
-              imports, and I build the software that runs the company — a
-              quoting bot, a receivables system, a full business platform.{" "}
-              <span className="font-medium text-fg">
+              I lead Al-Amin Trading Organization’s expansion into direct imports,
+              and I build the software that runs the company — a quoting bot, a
+              receivables system, a full business platform.{" "}
+              <span className="font-semibold text-fg">
                 Trust isn’t our slogan. It’s literally our name.
               </span>
-              <span
-                aria-hidden
-                data-only="cyber pixel"
-                className="animate-blink text-accent motion-reduce:animate-none"
-              >
-                {" "}
-                ▍
-              </span>
             </p>
+            <div
+              data-reveal
+              data-solid
+              style={revealDelay(250)}
+              className="flex w-full flex-col gap-6 sm:w-auto sm:flex-row sm:flex-wrap"
+            >
+              <Cta href="/#doors" eyebrow="DOOR 01">
+                Source with Al-Amin
+              </Cta>
+              <Cta href="/#doors" variant="ghost" eyebrow="DOOR 02" className="bg-bg">
+                Hire me to automate
+              </Cta>
+            </div>
           </div>
 
-          <div
-            data-reveal
-            style={revealDelay(250)}
-            className="mt-1 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap"
+          <AsciiFrame
+            label="PORTRAIT"
+            className="w-full max-w-[340px] justify-self-center bg-bg min-[900px]:justify-self-end"
+            bodyClassName="py-2"
           >
-            <Cta
-              href="/#doors"
-              eyebrow={<Lex instrument="DOOR 01" cyber="CH 01" pixel="▶" />}
-            >
-              Source with Al-Amin
-            </Cta>
-            <Cta
-              href="/#doors"
-              variant="ghost"
-              eyebrow={<Lex instrument="DOOR 02" cyber="CH 02" pixel="▶" />}
-            >
-              Hire me to automate
-            </Cta>
-          </div>
-        </div>
-
-        {/* ——— The portrait column; CYBER stacks its telemetry above it ——— */}
-        <div
-          data-reveal
-          style={revealDelay(120)}
-          className="flex w-full flex-col gap-3.5 justify-self-stretch"
-        >
-          <div data-only="cyber" className="rule rule-strong p-3.5">
-            <p className="t-label-sm mb-2.5 text-accent-2">◤ TELEMETRY</p>
-            <dl className="t-label-sm text-dim">
-              {TELEMETRY.map((row) => (
-                <div key={row.name} className="flex justify-between gap-3">
-                  <dt>{row.name}</dt>
-                  <dd className={row.tone}>{row.state}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          <div className="rule rule-strong ml-auto w-full max-w-[460px] p-2.5">
-            <div className="relative aspect-[4/5]">
+            <div data-solid className="relative aspect-[4/5]">
               <ImageSlot
                 brief="portrait — direct eye contact, natural light, warehouse shelving softly out of focus"
                 src="/images/portrait.jpg"
                 alt="Md. Arafat Hossain"
                 className="h-full w-full"
                 priority
-                sizes="(min-width: 1024px) 460px, 100vw"
+                sizes="(min-width: 900px) 340px, 100vw"
               />
             </div>
-          </div>
+          </AsciiFrame>
         </div>
       </div>
     </section>
