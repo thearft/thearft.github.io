@@ -405,6 +405,10 @@
   html.live .dm-art {
     visibility: hidden;
   }
+  /* the band photo is drawn as characters by the live layer */
+  html.live .mosaic-src {
+    visibility: hidden;
+  }
   html.live body {
     -webkit-text-fill-color: transparent;
   }

@@ -35,6 +35,11 @@ const DCW = 3;
 const DLH = 5;
 /* plate shadow: nearest band heaviest */
 const SH_MAX = 3;
+/* photo mosaic: the band photo redrawn as characters in its own colours */
+const MW = 8, MH = 14;
+const MRAMP = " .,:;-=+*%#@";
+const MFONT = `600 13px "IBM Plex Mono", ui-monospace, Menlo, monospace`;
+const MR = 150; // cursor window into the real photo
 /* background characters sit back so real text reads first */
 const AIR_DIM = 0.72;
 const SH_RAMP = [{ c: "/", a: 0.55 }, { c: ":", a: 0.32 }, { c: ".", a: 0.2 }];
@@ -122,6 +127,7 @@ export function runField(cv: HTMLCanvasElement): () => void {
   /** ASCII frames, lifted off the page by a character shadow. */
   /** Cut-out photos: the air flows around their silhouette (alpha), not over it. */
   let cutouts: { x: number; y: number; w: number; h: number; aw: number; ah: number; a: Uint8ClampedArray }[] = [];
+  let mosaics: { img: HTMLImageElement; x: number; y: number; w: number; h: number; c: number; r: number; lum: Float32Array; col: string[] }[] = [];
   let plates: { x: number; y: number; w: number; h: number }[] = [];
   let fullAir: HTMLElement[] = [];
   const tintCache = new Map<string, string[]>();
@@ -175,6 +181,30 @@ export function runField(cv: HTMLCanvasElement): () => void {
       const px = octx.getImageData(0, 0, aw, ah).data, a = new Uint8ClampedArray(aw * ah);
       for (let k = 0; k < a.length; k++) a[k] = px[k * 4 + 3];
       cutouts.push({ x: r.left + sx, y: r.top + sy, w: r.width, h: r.height, aw, ah, a });
+    }
+    mosaics = [];
+    for (const img of document.querySelectorAll<HTMLImageElement>("img[data-mosaic]")) {
+      if (!img.complete || !img.naturalWidth) { img.addEventListener("load", () => collect(), { once: true }); continue; }
+      const r = img.getBoundingClientRect();
+      const c = Math.ceil(r.width / MW), rr = Math.ceil(r.height / MH);
+      const oc = document.createElement("canvas");
+      oc.width = c; oc.height = rr;
+      const o = oc.getContext("2d", { willReadFrequently: true });
+      if (!o || !c || !rr) continue;
+      // object-cover crop, same as the <img>
+      const s = Math.max(c / img.naturalWidth, rr / img.naturalHeight);
+      const sw = c / s, sh = rr / s;
+      o.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 0, 0, c, rr);
+      const px = o.getImageData(0, 0, c, rr).data;
+      const lum = new Float32Array(c * rr), col: string[] = new Array(c * rr);
+      for (let k = 0; k < c * rr; k++) {
+        const R = px[k * 4], G = px[k * 4 + 1], B = px[k * 4 + 2];
+        lum[k] = (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255;
+        // lift so dark metal still reads as coloured glyphs
+        const m = Math.max(R, G, B, 1), lift = Math.min(2.2, 235 / m);
+        col[k] = `rgb(${Math.round(R * lift)},${Math.round(G * lift)},${Math.round(B * lift)})`;
+      }
+      mosaics.push({ img, x: r.left + sx, y: r.top + sy, w: r.width, h: r.height, c, r: rr, lum, col });
     }
     plates = [...document.querySelectorAll<HTMLElement>(".a-frame")].map((el) => {
       const r = el.getBoundingClientRect();
@@ -638,6 +668,54 @@ export function runField(cv: HTMLCanvasElement): () => void {
     ctx.globalAlpha = 1;
   }
 
+  function drawMosaics(t: number) {
+    if (!ctx || !mosaics.length) return;
+    const sx = window.scrollX, sy = window.scrollY;
+    for (const m of mosaics) {
+      const L = m.x - sx, T = m.y - sy;
+      if (T + m.h < 0 || T > H) continue;
+      const near = M.in && M.y > T - MR && M.y < T + m.h + MR;
+      if (near) {
+        // the real photo, seen through a round window under the cursor
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(L, T, m.w, m.h);
+        ctx.clip();
+        ctx.beginPath();
+        ctx.arc(M.x, M.y, MR, 0, Math.PI * 2);
+        ctx.clip();
+        const s = Math.max(m.w / m.img.naturalWidth, m.h / m.img.naturalHeight);
+        const sw = m.w / s, sh = m.h / s;
+        ctx.drawImage(m.img, (m.img.naturalWidth - sw) / 2, (m.img.naturalHeight - sh) / 2, sw, sh, L, T, m.w, m.h);
+        ctx.restore();
+      }
+      ctx.font = MFONT;
+      ctx.textBaseline = "top";
+      const j0 = Math.max(0, Math.floor(-T / MH)), j1 = Math.min(m.r, Math.ceil((H - T) / MH));
+      const tq = Math.floor(t * 3);
+      for (let j = j0; j < j1; j++)
+        for (let i = 0; i < m.c; i++) {
+          const k = j * m.c + i, x = L + i * MW, y = T + j * MH;
+          let a = 1;
+          if (near) {
+            const d = Math.hypot(x + MW / 2 - M.x, y + MH / 2 - M.y);
+            if (d < MR - 25) continue;
+            if (d < MR + 45) a = (d - (MR - 25)) / 70;
+          }
+          let v = m.lum[k];
+          // slow shimmer: a few cells breathe a step up or down the ramp
+          const n = hs(i + tq * 7, j);
+          if (n < 0.04) v += 0.12; else if (n > 0.97) v -= 0.12;
+          const g = MRAMP[Math.max(0, Math.min(MRAMP.length - 1, Math.floor(Math.sqrt(Math.max(0, v)) * 1.25 * MRAMP.length)))];
+          if (g === " ") continue;
+          ctx.globalAlpha = a * (0.45 + 0.55 * Math.min(1, v * 1.6));
+          ctx.fillStyle = m.col[k];
+          ctx.fillText(g, x, y);
+        }
+      ctx.globalAlpha = 1;
+    }
+  }
+
   /* ---- loop control ---- */
   let raf = 0, running = false, last = T0;
   function frame() {
@@ -648,6 +726,7 @@ export function runField(cv: HTMLCanvasElement): () => void {
     step(t, dt, true);
     drawAir();
     drawPlates();
+    drawMosaics(t);
     drawArt(t);
     drawText(t);
     raf = requestAnimationFrame(frame);
@@ -665,6 +744,7 @@ export function runField(cv: HTMLCanvasElement): () => void {
     step(14, 0, false);
     drawAir();
     drawPlates();
+    drawMosaics(0);
   }
   function start() {
     root.classList.toggle("live", !RM.matches);
