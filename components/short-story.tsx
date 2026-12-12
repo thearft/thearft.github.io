@@ -3,6 +3,7 @@ import { ArrowLink } from "@/components/cta";
 import { SectionHeading } from "@/components/section-heading";
 import { revealDelay } from "@/lib/reveal";
 import { COMPANY_YEARS } from "@/lib/site";
+import { AlAmin } from "@/components/al-amin";
 
 export function ShortStory() {
   return (
@@ -35,8 +36,8 @@ export function ShortStory() {
             AI at RMIT — learning to build to a global standard.
           </p>
           <p data-reveal style={revealDelay(170)} className="t-body text-body">
-            Now I’m applying all of it to the business I grew up around. Al-Amin
-            Trading Organization has supplied Bangladesh’s refrigeration and
+            Now I’m applying all of it to the business I grew up around.{" "}
+            <AlAmin /> has supplied Bangladesh’s refrigeration and
             air-conditioning trade for{" "}
             <span className="font-label text-[0.9em] text-accent-2">
               {COMPANY_YEARS ?? "[X]"}

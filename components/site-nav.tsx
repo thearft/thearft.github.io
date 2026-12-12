@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AlAmin } from "@/components/al-amin";
 
 const LINKS = [
   { href: "/#story", label: "STORY" },
@@ -21,7 +22,7 @@ export function SiteNav() {
             ::
           </span>
           <span className="t-label-sm hidden text-muted sm:inline">
-            AL-AMIN TRADING ORGANIZATION
+            <AlAmin>AL-AMIN TRADING ORGANIZATION</AlAmin>
           </span>
         </div>
 

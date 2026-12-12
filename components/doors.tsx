@@ -3,6 +3,7 @@ import { Cta } from "@/components/cta";
 import { SectionHeading } from "@/components/section-heading";
 import { revealDelay } from "@/lib/reveal";
 import { CONTACT } from "@/lib/site";
+import { AlAmin } from "@/components/al-amin";
 
 /** Order = priority: suppliers first, clients second (CLAUDE.md §1).
  *  Door 01 keeps the first slot and the solid ice button. */
@@ -26,13 +27,13 @@ export function Doors() {
           <p className="t-label text-accent">
             DOOR 01 — FOR MANUFACTURERS &amp; EXPORTERS
           </p>
-          <h3 className="t-h2 text-fg">Source with Al-Amin</h3>
+          <h3 className="t-h2 text-fg">Source with <AlAmin>Al-Amin</AlAmin></h3>
           <p className="t-body text-body">
-            Al-Amin is moving into direct imports of refrigeration and AC
+            <AlAmin>Al-Amin</AlAmin> is moving into direct imports of refrigeration and AC
             components — compressors, capacitors, fittings, tools, and more. If
             you manufacture or distribute in this space,{" "}
             <span className="text-fg">
-              I’m the person at Al-Amin you should be talking to.
+              I’m the person at <AlAmin>Al-Amin</AlAmin> you should be talking to.
             </span>
           </p>
           <div className="mt-auto flex flex-col items-start gap-3 pt-4">

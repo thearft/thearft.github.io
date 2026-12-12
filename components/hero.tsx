@@ -1,4 +1,5 @@
 import { Cta } from "@/components/cta";
+import { AlAmin } from "@/components/al-amin";
 
 /** Headline left (~60%), portrait beside it; paragraph and both doors under
  *  the headline — the whole first screen at 1440×900. */
@@ -9,8 +10,8 @@ export function Hero() {
         <span aria-hidden className="text-accent-2">
           +--{" "}
         </span>
-        MD. ARAFAT HOSSAIN — HEAD OF IMPORTS &amp; TECHNOLOGY, AL-AMIN TRADING
-        ORGANIZATION
+        MD. ARAFAT HOSSAIN — HEAD OF IMPORTS &amp; TECHNOLOGY,{" "}
+        <AlAmin>AL-AMIN TRADING ORGANIZATION</AlAmin>
       </p>
 
       <div className="grid items-start gap-x-[clamp(28px,4vw,64px)] gap-y-8 min-[900px]:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
@@ -23,7 +24,7 @@ export function Hero() {
             <span className="block text-accent text-[1.5em]">bring it back.</span>
           </h1>
           <p data-reveal className="t-body max-w-[60ch] text-body">
-            I lead Al-Amin Trading Organization’s expansion into direct imports,
+            I lead <AlAmin />’s expansion into direct imports,
             and I build the software that runs the company — a quoting bot, a
             receivables system, a full business platform.{" "}
             <span className="font-semibold text-fg">
