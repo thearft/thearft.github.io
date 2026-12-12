@@ -39,7 +39,7 @@ const SH_MAX = 3;
 const MW = 8, MH = 14;
 const MRAMP = " .,:;-=+*%#@";
 const MFONT = `600 13px "IBM Plex Mono", ui-monospace, Menlo, monospace`;
-const MR = 150; // cursor window into the real photo
+const MR = 230; // cursor window into the real photo (soft radius)
 /* background characters sit back so real text reads first */
 const AIR_DIM = 0.72;
 const SH_RAMP = [{ c: "/", a: 0.55 }, { c: ":", a: 0.32 }, { c: ".", a: 0.2 }];
@@ -127,6 +127,7 @@ export function runField(cv: HTMLCanvasElement): () => void {
   /** ASCII frames, lifted off the page by a character shadow. */
   /** Cut-out photos: the air flows around their silhouette (alpha), not over it. */
   let cutouts: { x: number; y: number; w: number; h: number; aw: number; ah: number; a: Uint8ClampedArray }[] = [];
+  let winCv: HTMLCanvasElement | null = null;
   let mosaics: { img: HTMLImageElement; x: number; y: number; w: number; h: number; c: number; r: number; lum: Float32Array; col: string[] }[] = [];
   let plates: { x: number; y: number; w: number; h: number }[] = [];
   let fullAir: HTMLElement[] = [];
@@ -676,18 +677,32 @@ export function runField(cv: HTMLCanvasElement): () => void {
       if (T + m.h < 0 || T > H) continue;
       const near = M.in && M.y > T - MR && M.y < T + m.h + MR;
       if (near) {
-        // the real photo, seen through a round window under the cursor
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(L, T, m.w, m.h);
-        ctx.clip();
-        ctx.beginPath();
-        ctx.arc(M.x, M.y, MR, 0, Math.PI * 2);
-        ctx.clip();
-        const s = Math.max(m.w / m.img.naturalWidth, m.h / m.img.naturalHeight);
-        const sw = m.w / s, sh = m.h / s;
-        ctx.drawImage(m.img, (m.img.naturalWidth - sw) / 2, (m.img.naturalHeight - sh) / 2, sw, sh, L, T, m.w, m.h);
-        ctx.restore();
+        // the real photo, solid at the centre and dissolving outward
+        const D = MR * 2;
+        if (!winCv) winCv = document.createElement("canvas");
+        winCv.width = Math.ceil(D * dpr); winCv.height = Math.ceil(D * dpr);
+        const w = winCv.getContext("2d");
+        if (w) {
+          w.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const s = Math.max(m.w / m.img.naturalWidth, m.h / m.img.naturalHeight);
+          const sw = m.w / s, sh = m.h / s;
+          w.drawImage(m.img, (m.img.naturalWidth - sw) / 2, (m.img.naturalHeight - sh) / 2, sw, sh, L - (M.x - MR), T - (M.y - MR), m.w, m.h);
+          w.globalCompositeOperation = "destination-in";
+          const gr = w.createRadialGradient(MR, MR, 0, MR, MR, MR);
+          gr.addColorStop(0, "rgba(0,0,0,1)");
+          gr.addColorStop(0.35, "rgba(0,0,0,0.95)");
+          gr.addColorStop(0.7, "rgba(0,0,0,0.45)");
+          gr.addColorStop(1, "rgba(0,0,0,0)");
+          w.fillStyle = gr;
+          w.fillRect(0, 0, D, D);
+          w.globalCompositeOperation = "source-over";
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(L, T, m.w, m.h);
+          ctx.clip();
+          ctx.drawImage(winCv, M.x - MR, M.y - MR, D, D);
+          ctx.restore();
+        }
       }
       ctx.font = MFONT;
       ctx.textBaseline = "top";
@@ -699,8 +714,10 @@ export function runField(cv: HTMLCanvasElement): () => void {
           let a = 1;
           if (near) {
             const d = Math.hypot(x + MW / 2 - M.x, y + MH / 2 - M.y);
-            if (d < MR - 25) continue;
-            if (d < MR + 45) a = (d - (MR - 25)) / 70;
+            // glyphs thin out toward the centre as the photo takes over
+            const f = (d - MR * 0.3) / (MR * 0.8);
+            if (f <= 0) continue;
+            if (f < 1) a = f * f;
           }
           let v = m.lum[k];
           // slow shimmer: a few cells breathe a step up or down the ramp
