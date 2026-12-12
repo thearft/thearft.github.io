@@ -35,6 +35,8 @@ const DCW = 3;
 const DLH = 5;
 /* plate shadow: nearest band heaviest */
 const SH_MAX = 3;
+/* background characters sit back so real text reads first */
+const AIR_DIM = 0.72;
 const SH_RAMP = [{ c: "/", a: 0.55 }, { c: ":", a: 0.32 }, { c: ".", a: 0.2 }];
 const SH_COLOR = "#7C8A94";
 const SH_FONT = `400 13px "IBM Plex Mono", ui-monospace, Menlo, monospace`;
@@ -128,7 +130,7 @@ export function runField(cv: HTMLCanvasElement): () => void {
     if (!t) {
       const [r, g, b] = rgb(base), [ir, ig, ib] = rgb("rgb(169,216,230)");
       t = [0, 1, 2, 3].map((k) => {
-        const m = k * 0.12;
+        const m = k * 0.06;
         return `rgb(${Math.round(r + (ir - r) * m)},${Math.round(g + (ig - g) * m)},${Math.round(b + (ib - b) * m)})`;
       });
       tintCache.set(base, t);
@@ -319,7 +321,7 @@ export function runField(cv: HTMLCanvasElement): () => void {
     }
     for (const L of lines) {
       const ox = L.fixed ? 0 : sx, oy = L.fixed ? 0 : sy;
-      cut(L.x - ox - 2, L.y - oy + L.h * 0.15, L.w + 4, L.h * 0.7, 0.12, 0.6);
+      cut(L.x - ox - 6, L.y - oy, L.w + 12, L.h, 0.04, 0.45);
     }
     for (const a of arts) {
       const r = a.el.getBoundingClientRect();
@@ -489,7 +491,7 @@ export function runField(cv: HTMLCanvasElement): () => void {
       for (let i = 0; i < cols; i++) {
         const k = j * cols + i, g = gl[k];
         if (g === NONE || al[k] < 0.02) continue;
-        ctx.globalAlpha = al[k] > 1 ? 1 : al[k];
+        ctx.globalAlpha = (al[k] > 1 ? 1 : al[k]) * AIR_DIM;
         ctx.drawImage(atlas, g * aw, hu[k] * ah, aw, ah, i * CW, j * LH, CW, LH);
       }
     ctx.globalAlpha = 1;

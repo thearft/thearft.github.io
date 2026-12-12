@@ -48,7 +48,11 @@ export function Cta({
   const cls = `a-btn ${variant === "primary" ? "a-btn--solid" : ""} ${className}`;
   if (href.startsWith("mailto:") || href.startsWith("http")) {
     return (
-      <a href={href} className={cls}>
+      <a
+        href={href}
+        className={cls}
+        {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      >
         {inner}
       </a>
     );

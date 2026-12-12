@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 export const AL_AMIN_URL = "https://invoker.tailab7dfb.ts.net:10000/";
+export const DUEMIND_URL = "https://invoker.tailab7dfb.ts.net/";
 
 /** Every mention of the company links to its site (new tab). */
 export function AlAmin({ children = "Al-Amin Trading Organization" }: { children?: ReactNode }) {

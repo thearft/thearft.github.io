@@ -3,7 +3,7 @@ import { Cta } from "@/components/cta";
 import { SectionHeading } from "@/components/section-heading";
 import { revealDelay } from "@/lib/reveal";
 import { CONTACT } from "@/lib/site";
-import { AlAmin } from "@/components/al-amin";
+import { AlAmin, AL_AMIN_URL, DUEMIND_URL } from "@/components/al-amin";
 
 /** Order = priority: suppliers first, clients second (CLAUDE.md §1).
  *  Door 01 keeps the first slot and the solid ice button. */
@@ -37,8 +37,13 @@ export function Doors() {
             </span>
           </p>
           <div className="mt-auto flex flex-col items-start gap-3 pt-4">
-            <Cta href={contactHref}>Start a conversation</Cta>
-            <span className="t-label-sm text-dim">BUSINESS EMAIL / WHATSAPP</span>
+            <div className="flex flex-col gap-6 sm:flex-row sm:flex-wrap">
+              <Cta href={contactHref}>Start a conversation</Cta>
+              <Cta href={AL_AMIN_URL} variant="ghost">
+                Visit Al-Amin
+              </Cta>
+            </div>
+            <span className="t-label-sm text-dim">BUSINESS EMAIL / WHATSAPP · COMPANY SITE</span>
           </div>
         </AsciiFrame>
 
@@ -63,10 +68,15 @@ export function Doors() {
             </span>
           </p>
           <div className="mt-auto flex flex-col items-start gap-3 pt-4">
-            <Cta href="/services" variant="ghost">
-              See services
-            </Cta>
-            <span className="t-label-sm text-dim">/SERVICES</span>
+            <div className="flex flex-col gap-6 sm:flex-row sm:flex-wrap">
+              <Cta href="/services" variant="ghost">
+                See services
+              </Cta>
+              <Cta href={DUEMIND_URL} variant="ghost" eyebrow="DUEMIND">
+                Payment-reminder SMS
+              </Cta>
+            </div>
+            <span className="t-label-sm text-dim">/SERVICES · DUEMIND</span>
           </div>
         </AsciiFrame>
       </div>
