@@ -33,6 +33,11 @@ const WHITE = "#F4F1EC";
 /** Fine cell for shaded headlines (font = cell width / 0.6). */
 const DCW = 3;
 const DLH = 5;
+/* plate shadow: nearest band heaviest */
+const SH_MAX = 3;
+const SH_RAMP = [{ c: "/", a: 0.55 }, { c: ":", a: 0.32 }, { c: ".", a: 0.2 }];
+const SH_COLOR = "#7C8A94";
+const SH_FONT = `400 13px "IBM Plex Mono", ui-monospace, Menlo, monospace`;
 const DFONT = `600 ${DCW / 0.6}px "IBM Plex Mono", ui-monospace, Menlo, monospace`;
 
 type Node = { x: number; y: number; vx: number; vy: number; f: number; nb: Node[] };
@@ -112,6 +117,8 @@ export function runField(cv: HTMLCanvasElement): () => void {
   /* ---- page text ---- */
   let chars: FlowChar[] = [], lines: FlowLine[] = [], arts: ArtCache[] = [];
   let solids: { x: number; y: number; w: number; h: number }[] = [];
+  /** ASCII frames, lifted off the page by a character shadow. */
+  let plates: { x: number; y: number; w: number; h: number }[] = [];
   let fullAir: HTMLElement[] = [];
   const tintCache = new Map<string, string[]>();
   function tints(base: string): string[] {
@@ -148,6 +155,10 @@ export function runField(cv: HTMLCanvasElement): () => void {
       };
     });
     solids = [...document.querySelectorAll<HTMLElement>("[data-solid]")].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + sx, y: r.top + sy, w: r.width, h: r.height };
+    });
+    plates = [...document.querySelectorAll<HTMLElement>(".a-frame")].map((el) => {
       const r = el.getBoundingClientRect();
       return { x: r.left + sx, y: r.top + sy, w: r.width, h: r.height };
     });
@@ -269,6 +280,12 @@ export function runField(cv: HTMLCanvasElement): () => void {
     const sx = window.scrollX;
     mask.fill(1);
     for (const s of solids) cut(s.x - sx - CW, s.y - sy - LH * 0.5, s.w + CW * 2, s.h + LH, 0, 0.35);
+    for (const p of plates) {
+      // plate face holds less air; the shadow band below-right holds none
+      cut(p.x - sx + CW, p.y - sy + LH, p.w - CW * 2, p.h - LH * 2, 0.3, 0.3);
+      cut(p.x - sx + p.w, p.y - sy + LH, CW * SH_MAX, p.h + LH * 2, 0, 0);
+      cut(p.x - sx + CW, p.y - sy + p.h, p.w + CW * SH_MAX, LH * 2, 0, 0);
+    }
     for (const L of lines) {
       const ox = L.fixed ? 0 : sx, oy = L.fixed ? 0 : sy;
       cut(L.x - ox - 2, L.y - oy + L.h * 0.15, L.w + 4, L.h * 0.7, 0.12, 0.6);
@@ -560,6 +577,34 @@ export function runField(cv: HTMLCanvasElement): () => void {
     ctx.globalAlpha = 1;
   }
 
+  /* ---- depth: frames cast a character shadow away from the cursor ---- */
+  function drawPlates() {
+    if (!ctx || !plates.length) return;
+    const sx = window.scrollX, sy = window.scrollY;
+    ctx.font = SH_FONT;
+    ctx.textBaseline = "top";
+    ctx.fillStyle = SH_COLOR;
+    for (const p of plates) {
+      const L = p.x - sx, T = p.y - sy, R = L + p.w, B = T + p.h;
+      if (B + LH * 2 < 0 || T > H) continue;
+      const cx = (L + R) / 2, cy = (T + B) / 2;
+      // light sits at the cursor (or high-left when idle): shadow falls away from it
+      const lx = M.in ? M.x : cx - 400, ly = M.in ? M.y : cy - 500;
+      const ox = Math.max(1, Math.min(SH_MAX, Math.round(1.5 + (cx - lx) / 450)));
+      const oy = Math.max(1, Math.min(2, Math.round(0.8 + (cy - ly) / 600)));
+      const iL = Math.floor(L / CW), iR = Math.ceil(R / CW), jT = Math.floor(T / LH), jB = Math.ceil(B / LH);
+      for (let j = jT + oy; j < jB + oy; j++)
+        for (let i = iL + ox; i < iR + ox; i++) {
+          const d = Math.max(i - iR + 1, j - jB + 1);
+          if (d < 1) continue;
+          const g = SH_RAMP[Math.min(SH_RAMP.length - 1, d - 1)];
+          ctx.globalAlpha = g.a;
+          ctx.fillText(g.c, i * CW, j * LH + 2);
+        }
+    }
+    ctx.globalAlpha = 1;
+  }
+
   /* ---- loop control ---- */
   let raf = 0, running = false, last = T0;
   function frame() {
@@ -569,6 +614,7 @@ export function runField(cv: HTMLCanvasElement): () => void {
     checkDrift(t);
     step(t, dt, true);
     drawAir();
+    drawPlates();
     drawArt(t);
     drawText(t);
     raf = requestAnimationFrame(frame);
@@ -585,6 +631,7 @@ export function runField(cv: HTMLCanvasElement): () => void {
     maskDirty = true;
     step(14, 0, false);
     drawAir();
+    drawPlates();
   }
   function start() {
     root.classList.toggle("live", !RM.matches);
