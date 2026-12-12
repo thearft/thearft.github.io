@@ -118,6 +118,8 @@ export function runField(cv: HTMLCanvasElement): () => void {
   let chars: FlowChar[] = [], lines: FlowLine[] = [], arts: ArtCache[] = [];
   let solids: { x: number; y: number; w: number; h: number }[] = [];
   /** ASCII frames, lifted off the page by a character shadow. */
+  /** Cut-out photos: the air flows around their silhouette (alpha), not over it. */
+  let cutouts: { x: number; y: number; w: number; h: number; aw: number; ah: number; a: Uint8ClampedArray }[] = [];
   let plates: { x: number; y: number; w: number; h: number }[] = [];
   let fullAir: HTMLElement[] = [];
   const tintCache = new Map<string, string[]>();
@@ -158,6 +160,20 @@ export function runField(cv: HTMLCanvasElement): () => void {
       const r = el.getBoundingClientRect();
       return { x: r.left + sx, y: r.top + sy, w: r.width, h: r.height };
     });
+    cutouts = [];
+    for (const img of document.querySelectorAll<HTMLImageElement>("img[data-cutout]")) {
+      if (!img.complete || !img.naturalWidth) { img.addEventListener("load", () => collect(), { once: true }); continue; }
+      const r = img.getBoundingClientRect();
+      const aw = Math.max(1, Math.ceil(r.width / 4)), ah = Math.max(1, Math.ceil(r.height / 4));
+      const oc = document.createElement("canvas");
+      oc.width = aw; oc.height = ah;
+      const octx = oc.getContext("2d", { willReadFrequently: true });
+      if (!octx) continue;
+      octx.drawImage(img, 0, 0, aw, ah);
+      const px = octx.getImageData(0, 0, aw, ah).data, a = new Uint8ClampedArray(aw * ah);
+      for (let k = 0; k < a.length; k++) a[k] = px[k * 4 + 3];
+      cutouts.push({ x: r.left + sx, y: r.top + sy, w: r.width, h: r.height, aw, ah, a });
+    }
     plates = [...document.querySelectorAll<HTMLElement>(".a-frame")].map((el) => {
       const r = el.getBoundingClientRect();
       return { x: r.left + sx, y: r.top + sy, w: r.width, h: r.height };
@@ -280,6 +296,21 @@ export function runField(cv: HTMLCanvasElement): () => void {
     const sx = window.scrollX;
     mask.fill(1);
     for (const s of solids) cut(s.x - sx - CW, s.y - sy - LH * 0.5, s.w + CW * 2, s.h + LH, 0, 0.35);
+    for (const c of cutouts) {
+      const L = c.x - sx, T = c.y - sy;
+      const i0 = Math.max(0, Math.floor(L / CW) - 1), i1 = Math.min(cols, Math.ceil((L + c.w) / CW) + 1);
+      const j0 = Math.max(0, Math.floor(T / LH) - 1), j1 = Math.min(rows, Math.ceil((T + c.h) / LH) + 1);
+      for (let j = j0; j < j1; j++)
+        for (let i = i0; i < i1; i++) {
+          // densest alpha across the cell plus a half-cell halo
+          let al = 0;
+          for (const fx of [-0.5, 0, 0.5, 1, 1.5]) for (const fy of [-0.25, 0, 0.5, 1, 1.25]) {
+            const ax = Math.floor((i * CW + fx * CW - L) / 4), ay = Math.floor((j * LH + fy * LH - T) / 4);
+            if (ax >= 0 && ay >= 0 && ax < c.aw && ay < c.ah) al = Math.max(al, c.a[ay * c.aw + ax]);
+          }
+          if (al > 24) { const k = j * cols + i; mask[k] = 0; }
+        }
+    }
     for (const p of plates) {
       // plate face holds less air; the shadow band below-right holds none
       cut(p.x - sx + CW, p.y - sy + LH, p.w - CW * 2, p.h - LH * 2, 0.3, 0.3);

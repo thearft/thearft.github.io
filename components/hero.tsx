@@ -1,6 +1,4 @@
-import { AsciiFrame } from "@/components/ascii/frame";
 import { Cta } from "@/components/cta";
-import { ImageSlot } from "@/components/image-slot";
 
 /** Headline left (~60%), portrait beside it; paragraph and both doors under
  *  the headline — the whole first screen at 1440×900. */
@@ -42,22 +40,17 @@ export function Hero() {
           </div>
         </div>
 
-        <AsciiFrame
-          label="PORTRAIT"
-          className="w-full max-w-[420px] justify-self-center min-[900px]:justify-self-end"
-          bodyClassName="py-2"
-        >
-          <div data-solid className="relative aspect-[4/5]">
-            <ImageSlot
-              brief="portrait — direct eye contact, natural light, warehouse shelving softly out of focus"
-              src="/images/portrait.jpg"
-              alt="Md. Arafat Hossain"
-              className="h-full w-full"
-              priority
-              sizes="(min-width: 900px) 420px, 100vw"
-            />
-          </div>
-        </AsciiFrame>
+        {/* Cut-out portrait: no box, the flowing air wraps his silhouette. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          data-cutout
+          src="/images/portrait-cutout.webp"
+          alt="Md. Arafat Hossain"
+          width={1024}
+          height={1536}
+          fetchPriority="high"
+          className="h-auto w-full max-w-[400px] [mask-image:linear-gradient(to_bottom,#000_82%,transparent)] justify-self-center [filter:saturate(0.82)_contrast(1.04)] min-[900px]:-mt-6 min-[900px]:justify-self-end"
+        />
       </div>
     </section>
   );
