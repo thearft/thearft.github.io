@@ -50,7 +50,7 @@ const SYSTEMS = [
 export function Systems() {
   return (
     <section id="systems" className="rule-y scroll-mt-14 bg-band">
-      <div className="page py-[clamp(64px,9vh,110px)]">
+      <div className="page py-[clamp(36px,5vh,64px)]">
         <SectionHeading
           label="WHAT I'M BUILDING"
           index="02"
@@ -58,7 +58,7 @@ export function Systems() {
           className="mb-[clamp(26px,4vh,38px)]"
         />
 
-        <div className="mb-[clamp(32px,5vh,48px)] flex flex-wrap items-baseline justify-between gap-4">
+        <div className="mb-[clamp(18px,3vh,28px)] flex flex-wrap items-baseline justify-between gap-4">
           <h2 data-reveal className="t-h2 max-w-[22ch] text-balance text-fg">
             Systems currently running the business
           </h2>

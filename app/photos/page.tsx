@@ -110,7 +110,7 @@ function PhotoFrame({
       className={center ? "mx-auto w-full max-w-[560px]" : undefined}
     >
       <AsciiFrame label={frame.label.split(" · ")[0]} bodyClassName="py-2">
-        <div className={`relative ${frame.aspect}`}>
+        <div data-solid className={`relative ${frame.aspect}`}>
           <Image
             src={frame.src}
             alt={frame.alt}
@@ -137,7 +137,7 @@ export default function PhotosPage() {
   return (
     <section className="a-texture mx-auto max-w-[920px] px-[var(--gutter)] py-[clamp(56px,9vh,110px)]">
       {/* Header */}
-      <div className="mb-[clamp(56px,8vh,88px)] flex flex-col items-start gap-[clamp(22px,3vh,30px)]">
+      <div className="mb-[clamp(32px,5vh,52px)] flex flex-col items-start gap-[clamp(22px,3vh,30px)]">
         <p data-reveal className="flex items-baseline gap-3">
           <span className="t-label text-muted">
             <span aria-hidden className="text-accent-2">+-- </span>
@@ -174,7 +174,7 @@ export default function PhotosPage() {
       />
       <p
         data-reveal
-        className="t-body mb-[clamp(36px,5vh,56px)] max-w-[58ch] text-body"
+        className="t-body mb-[clamp(20px,3vh,32px)] max-w-[58ch] text-body"
       >
         The last season of four years in Melbourne. When the code stopped
         compiling, the forests an hour east of the city usually fixed it.
@@ -192,11 +192,11 @@ export default function PhotosPage() {
       <SectionHeading
         label="CHAPTER 02 — GAZIPUR, MONSOON"
         index="23°N"
-        className="mb-[clamp(28px,4vh,40px)] mt-[clamp(72px,10vh,110px)]"
+        className="mb-[clamp(28px,4vh,40px)] mt-[clamp(40px,6vh,64px)]"
       />
       <p
         data-reveal
-        className="t-body mb-[clamp(36px,5vh,56px)] max-w-[58ch] text-body"
+        className="t-body mb-[clamp(20px,3vh,32px)] max-w-[58ch] text-body"
       >
         Then home. Gazipur in the early monsoon: everything under construction,
         everything growing, the sky putting on a different show at both ends of
@@ -212,7 +212,7 @@ export default function PhotosPage() {
       </div>
 
       {/* Close */}
-      <div className="mt-[clamp(72px,10vh,110px)] flex flex-col items-start gap-7 rule-t pt-[clamp(40px,6vh,64px)]">
+      <div className="mt-[clamp(40px,6vh,64px)] flex flex-col items-start gap-7 rule-t pt-[clamp(40px,6vh,64px)]">
         <p
           data-reveal
           className="t-h2 text-fg"

@@ -11,8 +11,8 @@ export function Doors() {
   const contactHref = CONTACT.email ? `mailto:${CONTACT.email}` : "#doors";
 
   return (
-    <section id="doors" className="page scroll-mt-14 pb-[clamp(72px,10vh,120px)]">
-      <SectionHeading label="TWO DOORS" index="04" className="mb-[clamp(36px,5vh,56px)]" />
+    <section id="doors" className="page scroll-mt-14 pb-[clamp(40px,6vh,72px)]">
+      <SectionHeading label="TWO DOORS" index="04" className="mb-[clamp(20px,3vh,32px)]" />
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] items-stretch gap-[clamp(16px,3vw,26px)]">
         <AsciiFrame

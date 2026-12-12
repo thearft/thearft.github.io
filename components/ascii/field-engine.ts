@@ -1,41 +1,45 @@
 /**
- * The live ASCII air for the home hero — ported from the approved mockup.
+ * The live ASCII field — one transparent canvas above every page.
  *
- * Cold air drifts across the hero as characters; the cursor drags a wake
+ * Cold air drifts across the viewport as characters; the cursor drags a wake
  * through it, freezes it into code where it rests, and fires a small neural
- * network living in the air. A click sends a shockwave. The dot-matrix
- * headline (marked [data-dm-live]) is redrawn here so it can decode in and
- * light up under the cursor while keeping its shape.
+ * network living in the air. A click sends a shockwave. Every character of
+ * text on the page is redrawn here in its exact DOM position (the DOM text is
+ * transparent under html.live), so the copy decodes in, flickers near the
+ * cursor and takes colour from the air around it. Dot-matrix headlines are
+ * re-sampled into finer, shaded characters for depth.
  *
- * Coordinates are relative to `host`. Returns a cleanup that stops every
- * loop, observer and listener.
+ * Air is thinned behind text lines and cut out of [data-solid] boxes (photos,
+ * the hadith). Returns a cleanup that stops every loop, observer and listener.
  */
+import { shadeRows, type Shade } from "@/lib/ascii/shade";
 import { hash2 as hs, simplex2 as sn } from "@/lib/ascii/noise";
+import { collectArt, collectChars, type DmArt, type FlowChar, type FlowLine } from "./text-layer";
 
 const FS = 40 / 3;
 const CW = 8;
 const LH = 16;
-const BG = "#0D1114";
 const RAMP = " .'`-:;~=+*";
 const CODE = "01{}[]()<>/;=+*#$&_|%01";
-const CODE2 = "08BDE6F9AC5080DB";
+const HEX = "08BDE6F9AC5080DB";
+const SRAMP = " .:-=+*#%@";
 const GL = Array.from(new Set((RAMP.slice(1) + CODE + "o@O-|/\\*+.").split(""))).join("");
 const GI: Record<string, number> = {};
 [...GL].forEach((c, i) => (GI[c] = i));
 const HUES = ["#A9D8E6", "#C98A4B", "#F4F1EC"];
 const NONE = 255;
-const TCW = 5;
-const TLH = 9;
-const TFONT = '600 8.333px "IBM Plex Mono", ui-monospace, Menlo, monospace';
 const ICE = "#A9D8E6";
 const WHITE = "#F4F1EC";
+/** Fine cell for shaded headlines (font = cell width / 0.6). */
+const DCW = 3;
+const DLH = 5;
+const DFONT = `600 ${DCW / 0.6}px "IBM Plex Mono", ui-monospace, Menlo, monospace`;
 
 type Node = { x: number; y: number; vx: number; vy: number; f: number; nb: Node[] };
 type Pulse = { a: Node; b: Node; t0: number; dur: number; e: number };
 type Ring = { x: number; y: number; t0: number };
 type TPoint = { x: number; y: number; vx: number; vy: number; t: number };
-type TCell = { b: number; r: number; c: number; on: boolean; lock: number; oy: number; sw: number };
-type TBlock = { el: HTMLElement; color: string };
+type ArtCache = DmArt & { shade: Shade; seen: number; dy0: number };
 
 declare global {
   interface Window {
@@ -43,17 +47,50 @@ declare global {
   }
 }
 
-export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
-  const ctx = cv.getContext("2d", { alpha: false });
+function rgb(c: string): [number, number, number] {
+  const m = c.match(/\d+(\.\d+)?/g);
+  return m ? [+m[0], +m[1], +m[2]] : [237, 234, 228];
+}
+
+/** Dev-only headless snapshot: ?snap=ms drives frames by timer (virtual time
+ *  barely runs rAF) and copies the canvas into an <img> at that moment,
+ *  because headless screenshots miss canvas frames. ?cx=&cy= parks a cursor. */
+function devHarness(cv: HTMLCanvasElement) {
+  if (process.env.NODE_ENV === "production") return;
+  const q = new URLSearchParams(location.search);
+  const snap = Number(q.get("snap"));
+  if (!snap) return;
+  window.requestAnimationFrame = (f: FrameRequestCallback) => window.setTimeout(() => f(performance.now()), 16);
+  const sc = Number(q.get("scroll"));
+  if (sc) window.setTimeout(() => window.scrollTo(0, sc), 800);
+  const cx = Number(q.get("cx")), cy = Number(q.get("cy"));
+  if (cx || cy) {
+    let n = 0;
+    const id = window.setInterval(() => {
+      window.dispatchEvent(new PointerEvent("pointermove", { clientX: cx + (n++ % 2), clientY: cy }));
+      if (n > 4) clearInterval(id);
+    }, 200);
+  }
+  window.setTimeout(() => {
+    const img = document.createElement("img");
+    img.src = cv.toDataURL();
+    img.style.cssText = `position:fixed;inset:0;width:${cv.clientWidth}px;height:${cv.clientHeight}px;z-index:99;pointer-events:none`;
+    document.body.appendChild(img);
+    cv.style.visibility = "hidden";
+  }, snap);
+}
+
+export function runField(cv: HTMLCanvasElement): () => void {
+  devHarness(cv);
+  const ctx = cv.getContext("2d");
   if (!ctx) return () => {};
+  const root = document.documentElement;
   const RM = matchMedia("(prefers-reduced-motion: reduce)");
 
   let W = 0, H = 0, dpr = 1, cols = 0, rows = 0;
   let gl = new Uint8Array(0), al = new Float32Array(0), hu = new Uint8Array(0);
-  let heat = new Float32Array(0), mask = new Float32Array(0);
+  let heat = new Float32Array(0), mask = new Float32Array(0), dens = new Float32Array(0);
   let atlas: HTMLCanvasElement | null = null, aw = 0, ah = 0;
-  let hostRect = host.getBoundingClientRect();
-  const solids = () => [...host.querySelectorAll<HTMLElement>("[data-solid],[data-clear]")];
 
   function buildAtlas() {
     atlas = document.createElement("canvas");
@@ -72,6 +109,73 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
     });
   }
 
+  /* ---- page text ---- */
+  let chars: FlowChar[] = [], lines: FlowLine[] = [], arts: ArtCache[] = [];
+  let solids: { x: number; y: number; w: number; h: number }[] = [];
+  let fullAir: HTMLElement[] = [];
+  const tintCache = new Map<string, string[]>();
+  function tints(base: string): string[] {
+    let t = tintCache.get(base);
+    if (!t) {
+      const [r, g, b] = rgb(base), [ir, ig, ib] = rgb("rgb(169,216,230)");
+      t = [0, 1, 2, 3].map((k) => {
+        const m = k * 0.12;
+        return `rgb(${Math.round(r + (ir - r) * m)},${Math.round(g + (ig - g) * m)},${Math.round(b + (ib - b) * m)})`;
+      });
+      tintCache.set(base, t);
+    }
+    return t;
+  }
+  function collect() {
+    const sx = window.scrollX, sy = window.scrollY;
+    const prev = new Map(chars.map((c) => [`${c.x|0},${c.y|0},${c.ch}`, c]));
+    const got = collectChars(document.body);
+    chars = got.chars.map((c) => {
+      const old = prev.get(`${c.x|0},${c.y|0},${c.ch}`);
+      if (old) { c.seen = old.seen; c.lock = old.lock; }
+      return c;
+    });
+    lines = got.lines;
+    const prevArt = new Map(arts.map((a) => [a.el, a]));
+    arts = collectArt(document.body).map((a) => {
+      const old = prevArt.get(a.el);
+      const r = a.el.getBoundingClientRect();
+      return {
+        ...a,
+        shade: old && old.rows.join("\n") === a.rows.join("\n") ? old.shade : shadeRows(a.rows, { cw: a.cw, lh: a.lh }, { cw: DCW, lh: DLH }),
+        seen: old?.seen ?? -1,
+        dy0: r.top + sy,
+      };
+    });
+    solids = [...document.querySelectorAll<HTMLElement>("[data-solid]")].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + sx, y: r.top + sy, w: r.width, h: r.height };
+    });
+    fullAir = [...document.querySelectorAll<HTMLElement>("[data-air='full']")];
+    probes = [...document.querySelectorAll<HTMLElement>(".a-frame,.a-btn,.dm,[data-reveal],p,h2,h3")]
+      .slice(0, 80)
+      .map((el) => {
+        const b = el.getBoundingClientRect();
+        return { el, x: b.left + sx, y: b.top + sy, h: b.height };
+      });
+    maskDirty = true;
+  }
+  /** Layout moved since we read it (images, fonts, late styles)? Re-read. */
+  let probes: { el: HTMLElement; x: number; y: number; h: number }[] = [];
+  let probedAt = 0;
+  function checkDrift(t: number) {
+    if (t - probedAt < 0.4) return;
+    probedAt = t;
+    const sx = window.scrollX, sy = window.scrollY;
+    for (const p of probes) {
+      const b = p.el.getBoundingClientRect();
+      if (Math.abs(b.top + sy - p.y) > 1 || Math.abs(b.left + sx - p.x) > 1 || Math.abs(b.height - p.h) > 1) {
+        collect();
+        return;
+      }
+    }
+  }
+
   /* ---- network ---- */
   const nodes: Node[] = [], pulses: Pulse[] = [], rings: Ring[] = [];
   function initNodes() {
@@ -84,13 +188,14 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
   function link() {
     for (const a of nodes) a.nb = [];
     for (const a of nodes) {
-      const near = nodes
-        .filter((b) => b !== a)
-        .map((b) => [b, (b.x - a.x) ** 2 + (b.y - a.y) ** 2] as const)
-        .filter((e) => e[1] < 260 * 260)
-        .sort((p, q) => p[1] - q[1])
-        .slice(0, 2);
-      for (const [b] of near) {
+      let b1: Node | null = null, b2: Node | null = null, d1 = 67600, d2 = 67600;
+      for (const b of nodes) {
+        if (b === a) continue;
+        const d = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
+        if (d < d1) { b2 = b1; d2 = d1; b1 = b; d1 = d; } else if (d < d2) { b2 = b; d2 = d; }
+      }
+      for (const b of [b1, b2]) {
+        if (!b) continue;
         if (!a.nb.includes(b)) a.nb.push(b);
         if (!b.nb.includes(a)) b.nb.push(a);
       }
@@ -103,11 +208,11 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
       if (pulses.length < 260) pulses.push({ a: n, b: m, t0: t, dur: Math.hypot(m.x - n.x, m.y - n.y) / 300, e });
   }
 
-  /* ---- pointer (host coordinates) ---- */
+  /* ---- pointer (viewport coordinates) ---- */
   const M = { x: -1e4, y: -1e4, vx: 0, vy: 0, last: 0, in: false, moved: 0 };
   const trail: TPoint[] = [];
   const onMove = (e: PointerEvent) => {
-    const x = e.clientX - hostRect.left, y = e.clientY - hostRect.top;
+    const x = e.clientX, y = e.clientY;
     const now = performance.now() / 1000, dt = Math.max(0.008, now - M.last);
     if (M.in) {
       M.vx = M.vx * 0.6 + ((x - M.x) / dt) * 0.4;
@@ -123,51 +228,62 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
   };
   const onLeave = () => { M.in = false; M.x = M.y = -1e4; };
   const onDown = (e: PointerEvent) => {
-    rings.push({ x: e.clientX - hostRect.left, y: e.clientY - hostRect.top, t0: performance.now() / 1000 });
+    rings.push({ x: e.clientX, y: e.clientY, t0: performance.now() / 1000 });
     if (rings.length > 5) rings.shift();
   };
 
   /* ---- layout ---- */
   function resize() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    hostRect = host.getBoundingClientRect();
-    W = Math.max(1, Math.round(hostRect.width));
-    H = Math.max(1, Math.round(hostRect.height));
+    W = window.innerWidth;
+    H = window.innerHeight;
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     cols = Math.ceil(W / CW);
     rows = Math.ceil(H / LH);
     const N = cols * rows;
     gl = new Uint8Array(N); al = new Float32Array(N); hu = new Uint8Array(N);
-    heat = new Float32Array(N); mask = new Float32Array(N);
+    heat = new Float32Array(N); mask = new Float32Array(N); dens = new Float32Array(N);
     buildAtlas();
     initNodes();
-    solidEls = solids();
-    readText();
-    maskDirty = true;
     linkedAt = -1;
+    collect();
   }
-  let solidEls: HTMLElement[] = [], maskAt = -1, maskDirty = true;
-  let textRects: DOMRect[] = [];
+
+  let maskDirty = true, maskAt = -1, maskY = -1, airK = 1;
+  function cut(x: number, y: number, w: number, h: number, inner: number, feather: number) {
+    const c0 = Math.floor(x / CW), c1 = Math.ceil((x + w) / CW);
+    const r0 = Math.floor(y / LH), r1 = Math.ceil((y + h) / LH);
+    if (r1 < -1 || r0 > rows + 1 || c1 < -1 || c0 > cols + 1) return;
+    for (let j = Math.max(0, r0 - 1); j <= Math.min(rows - 1, r1); j++)
+      for (let i = Math.max(0, c0 - 1); i <= Math.min(cols - 1, c1); i++) {
+        const k = j * cols + i;
+        const inside = j >= r0 && j < r1 && i >= c0 && i < c1;
+        mask[k] = Math.min(mask[k], inside ? inner : feather);
+      }
+  }
   function buildMask(now: number) {
-    if (!maskDirty && now - maskAt < 0.2) return;
-    maskDirty = false;
-    maskAt = now;
-    hostRect = host.getBoundingClientRect();
-    textRects = TB.map((b) => b.el.getBoundingClientRect());
+    const sy = window.scrollY;
+    if (!maskDirty && sy === maskY && now - maskAt < 0.25) return;
+    maskDirty = false; maskAt = now; maskY = sy;
+    const sx = window.scrollX;
     mask.fill(1);
-    for (const el of solidEls) {
-      const r = el.getBoundingClientRect();
-      if (r.width === 0) continue;
-      const L = r.left - hostRect.left, T = r.top - hostRect.top;
-      const c0 = Math.floor(L / CW) - 1, c1 = Math.ceil((L + r.width) / CW) + 1;
-      const r0 = Math.floor(T / LH) - 1, r1 = Math.ceil((T + r.height) / LH) + 1;
-      for (let j = Math.max(0, r0 - 1); j <= Math.min(rows - 1, r1); j++)
-        for (let i = Math.max(0, c0 - 1); i <= Math.min(cols - 1, c1); i++) {
-          const k = j * cols + i;
-          mask[k] = j >= r0 && j < r1 && i >= c0 && i < c1 ? 0 : Math.min(mask[k], 0.35);
-        }
+    for (const s of solids) cut(s.x - sx - CW, s.y - sy - LH * 0.5, s.w + CW * 2, s.h + LH, 0, 0.35);
+    for (const L of lines) {
+      const ox = L.fixed ? 0 : sx, oy = L.fixed ? 0 : sy;
+      cut(L.x - ox - 2, L.y - oy + L.h * 0.15, L.w + 4, L.h * 0.7, 0.12, 0.6);
     }
+    for (const a of arts) {
+      const r = a.el.getBoundingClientRect();
+      cut(r.left, r.top, r.width, r.height, 0.1, 0.5);
+    }
+    // full air only where the hero is on screen
+    let vis = 0;
+    for (const el of fullAir) {
+      const r = el.getBoundingClientRect();
+      vis = Math.max(vis, Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, 0)) / H);
+    }
+    airK = 0.5 + 0.5 * Math.min(1, vis * 1.4);
   }
   function put(i: number, j: number, g: number, a: number, c: number) {
     if (i < 0 || j < 0 || i >= cols || j >= rows) return;
@@ -193,14 +309,14 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
     }
   }
 
-  /* ---- simulation ---- */
-  let nextSpark = 1.5;
+  /* ---- the air ---- */
+  let nextSpark = 1.5, linkedAt = -1;
   const T0 = performance.now() / 1000;
-  let linkedAt = -1;
   function step(t: number, dt: number, live: boolean) {
     const now = t + T0;
     buildMask(now);
     const front = live ? t * 900 : 1e9;
+    const scroll = window.scrollY;
     if (live && now - M.last > 0.05) { const k = Math.pow(0.85, dt * 60); M.vx *= k; M.vy *= k; }
     const dwell = M.in ? Math.max(0, now - M.moved - 0.15) : 0;
     const Rh = 26 + 150 * Math.min(dwell / 2.5, 1);
@@ -217,7 +333,6 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
           if (dxm * dxm + dym * dym < Rh * Rh * (0.55 + 0.6 * hs(i, j))) h += dt * 2.2;
         }
         heat[k] = h = h < 0 ? 0 : h > 1 ? 1 : h;
-        if (m <= 0) { gl[k] = NONE; continue; }
 
         let ox = 0, oy = 0, en = 0;
         for (const P of trail) {
@@ -231,7 +346,6 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
           ox -= dy * f * cr; oy += dx * f * cr;
           en += f * Math.min(1, (Math.abs(P.vx) + Math.abs(P.vy)) / 900);
         }
-
         let rb = 0;
         for (const R of rings) {
           const age = t - (R.t0 - T0);
@@ -239,16 +353,19 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
           const b = 1 - Math.abs(Math.hypot(x - R.x, y - R.y) - age * 520) / 34;
           if (b > 0) rb = Math.max(rb, Math.min(1, b * 1.4) * (1 - age / 1.8));
         }
-
-        const sx = x + ox, sy = y + oy;
+        // the air is anchored to the page, so it scrolls with the content
+        const sx = x + ox, sy = y + oy + scroll;
         const wx = sn(sx * 0.0016 + 3.1, sy * 0.0022 - t * 0.05) * 140;
         const wy = sn(sx * 0.0016 - 7.7, sy * 0.0022 + t * 0.04) * 70;
         const px = sx + wx - t * 38, py = sy + wy - t * 9;
         const v = (sn(px * 0.0042, py * 0.0075) * 0.65 + sn(px * 0.011, py * 0.019) * 0.35) * 0.5 + 0.5;
         let d = (v - 0.41) / 0.36;
         d = d < 0 ? 0 : d > 1 ? 1 : d;
+        d *= airK;
         const edge = x - front + sn(y * 0.01, 1.7) * 90;
         if (edge > 0) d *= Math.max(0, 1 - edge / 120);
+        dens[k] = d;
+        if (m <= 0) { gl[k] = NONE; continue; }
         const lit = Math.min(1, en * 0.9 + rb);
 
         let g = NONE, a = 0, c = 0;
@@ -261,7 +378,7 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
           const dd = Math.min(1, d + lit * 0.6);
           g = GI[RAMP[1 + Math.min(RAMP.length - 2, Math.floor(dd * (RAMP.length - 1)))]];
           a = 0.08 + 0.44 * dd + lit * 0.3;
-        } else if (i % 4 === 0 && j % 2 === 0) {
+        } else if (i % 4 === 0 && (j + Math.floor(scroll / LH)) % 2 === 0) {
           g = GI["."];
           a = 0.07;
         }
@@ -290,7 +407,7 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
     const seen = new Set<Node>();
     for (const a of nodes) {
       if (a.x > front) continue;
-      for (const b of a.nb) if (b.x <= front && !seen.has(b)) line(a.x, a.y, b.x, b.y, 0.22);
+      for (const b of a.nb) if (b.x <= front && !seen.has(b)) line(a.x, a.y, b.x, b.y, 0.22 * airK);
       seen.add(a);
     }
     for (let p = pulses.length - 1; p >= 0; p--) {
@@ -312,16 +429,14 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
       const fa = t - n.f, i = Math.floor(n.x / CW), j = Math.floor(n.y / LH);
       if (fa < 0.18) put(i, j, GI["@"], 1, 2);
       else if (fa < 0.8) put(i, j, GI.O, 1 - ((fa - 0.18) / 0.62) * 0.5, 1);
-      else put(i, j, GI.o, 0.7, 0);
+      else put(i, j, GI.o, 0.7 * airK, 0);
     }
   }
 
-  function draw() {
+  function drawAir() {
     if (!ctx || !atlas) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = BG;
-    ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H);
     for (let j = 0; j < rows; j++)
       for (let i = 0; i < cols; i++) {
         const k = j * cols + i, g = gl[k];
@@ -332,148 +447,195 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
     ctx.globalAlpha = 1;
   }
 
-  /* ---- the headline, redrawn with effects ---- */
-  let TB: TBlock[] = [], cells: TCell[] = [], textKey = "", decoded = false;
-  function readText() {
-    const art = host.querySelector<HTMLElement>("[data-dm-live]");
-    if (!art) { TB = []; cells = []; return; }
-    const pres = [...art.querySelectorAll<HTMLElement>("pre")].filter((p) => p.getClientRects().length > 0);
-    const key = pres.map((p) => `${p.parentElement?.dataset.v}:${p.textContent}`).join("|");
-    if (key === textKey) return;
-    const replay = !textKey && !decoded;
-    textKey = key;
-    TB = pres.map((el) => ({ el, color: getComputedStyle(el).color }));
-    maskDirty = true;
-    cells = [];
-    pres.forEach((el, b) => {
-      const lines = (el.textContent ?? "").split("\n");
-      const on = (r: number, c: number) => lines[r]?.[c] === "#";
-      lines.forEach((ln, r) => {
-        const w = Math.max(ln.length, (lines[r - 1] ?? "").length, (lines[r + 1] ?? "").length) + 1;
-        for (let c = 0; c < w; c++) {
-          if (on(r, c)) {
-            cells.push({ b, r, c, on: true, lock: replay ? 0.35 + c * 0.005 + b * 0.18 + Math.random() * 0.45 : 0, oy: 0, sw: 0 });
-          } else if (on(r - 1, c) || on(r + 1, c) || on(r, c - 1) || on(r, c + 1)) {
-            cells.push({ b, r, c, on: false, lock: 0, oy: 0, sw: 0 });
-          }
-        }
-      });
-    });
+  /** Cursor energy at a viewport point: 0..1 (plus shockwave rings). */
+  function energy(x: number, y: number, t: number, radius: number) {
+    let f = 0, k = 0;
+    if (M.in) {
+      const r2 = (x - M.x) ** 2 + (y - M.y) ** 2;
+      if (r2 < radius * radius) f = 1 - Math.sqrt(r2) / radius;
+    }
+    for (const G of rings) {
+      const age = t - (G.t0 - T0);
+      if (age > 1.8) continue;
+      const b = 1 - Math.abs(Math.hypot(x - G.x, y - G.y) - age * 520) / 40;
+      if (b > 0) k = Math.max(k, b * (1 - age / 1.8));
+    }
+    return Math.max(f * f, k);
   }
-  function drawText(t: number, dt: number) {
-    if (!ctx || !cells.length) return;
-    ctx.font = TFONT;
-    ctx.textBaseline = "middle";
+  const densAt = (x: number, y: number) => {
+    const i = Math.floor(x / CW), j = Math.floor(y / LH);
+    return i < 0 || j < 0 || i >= cols || j >= rows ? 0 : dens[j * cols + i];
+  };
+
+  /** DOM text sits on its font's ascent inside the Range box. */
+  const ascCache = new Map<string, number>();
+  function ascentOf(font: string): number {
+    let a = ascCache.get(font);
+    if (a === undefined && ctx) {
+      const m = ctx.measureText("H");
+      a = m.fontBoundingBoxAscent || m.actualBoundingBoxAscent * 1.3;
+      ascCache.set(font, a);
+    }
+    return a ?? 0;
+  }
+
+  /* ---- every character of text ---- */
+  function drawText(t: number) {
+    if (!ctx) return;
+    const sx = window.scrollX, sy = window.scrollY;
+    ctx.textBaseline = "alphabetic";
     ctx.textAlign = "left";
-    const rects = textRects;
-    const ease = 1 - Math.exp(-dt * 12);
-    let style = "";
-    for (const C of cells) {
-      const R = rects[C.b];
-      if (!R) continue;
-      const x = R.left - hostRect.left + C.c * TCW;
-      const y = R.top - hostRect.top + C.r * TLH + TLH / 2;
-      if (t < C.lock - 0.45) continue;
-      let f = 0, k = 0;
-      if (M.in) {
-        const r2 = (x - M.x) ** 2 + (y - M.y) ** 2;
-        if (r2 < 19600) f = 1 - Math.sqrt(r2) / 140;
+    let font = "", style = "", asc = 0;
+    for (const C of chars) {
+      const x = C.fixed ? C.x : C.x - sx, y = C.fixed ? C.y : C.y - sy;
+      if (y + C.h < 0 || y > H || x > W || x + C.w < 0) continue;
+      if (C.seen < 0) { C.seen = t; C.lock = t + 0.12 + Math.random() * 0.5 + Math.min(0.5, x * 0.0003); }
+      const e = energy(x + C.w / 2, y + C.h / 2, t, 90);
+      const oy = e > 0 ? Math.sin(x * 0.08 - t * 9) * 1.5 * e : 0;
+      const d = densAt(x, y);
+      let ch = C.ch, fill = tints(C.color)[Math.min(3, Math.floor(d * 4))], a = 1;
+      if (t < C.lock) {
+        ch = CODE[Math.floor(t * 22 + x * 0.7 + y * 0.3) % CODE.length];
+        fill = ICE; a = 0.55;
+      } else if (e > 0.1) {
+        if (hs(x | 0, (y | 0) + Math.floor(t * 6)) < e * 0.3) ch = HEX[Math.floor(t * 10 + x + y) % HEX.length];
+        if (e > 0.55) fill = WHITE;
+      } else if (C.edge && C.ch === "-" && d > 0.55 && hs(x | 0, (y | 0) + Math.floor(t * 2)) < 0.25) {
+        ch = d > 0.8 ? "~" : "=";   // frame edges ripple with the air
       }
-      for (const G of rings) {
-        const age = t - (G.t0 - T0);
-        if (age > 1.8) continue;
-        const b = 1 - Math.abs(Math.hypot(x - G.x, y - G.y) - age * 520) / 40;
-        if (b > 0) k = Math.max(k, b * (1 - age / 1.8));
-      }
-      const e = Math.max(f * f, k);
-      C.oy += ((e > 0 ? Math.sin(C.c * 0.5 - t * 9) * 1.6 * e : 0) - C.oy) * ease;
-      let ch = "#", fill = TB[C.b].color, a = 1;
-      if (!C.on) {
-        if (e < 0.15) continue;
-        ch = "."; fill = ICE; a = e * 0.55;
-      } else if (t < C.lock) {
-        ch = CODE[Math.floor(t * 22 + C.c * 7 + C.r * 3) % CODE.length]; fill = ICE; a = 0.6;
-      } else if (e > 0.12) {
-        if (hs(C.c, C.r + Math.floor(t * 6)) < e * 0.4) ch = CODE2[Math.floor(t * 10 + C.c * 3 + C.r * 7) % CODE2.length];
-        fill = e > 0.5 ? WHITE : ICE;
-      } else if (C.sw > t) ch = CODE2[(C.c + C.r) % CODE2.length];
-      else if (Math.random() < dt * 0.004) C.sw = t + 0.12;
+      if (C.font !== font) { ctx.font = C.font; font = C.font; asc = ascentOf(font); }
       if (fill !== style) { ctx.fillStyle = fill; style = fill; }
       ctx.globalAlpha = a;
-      ctx.fillText(ch, x, y + C.oy);
+      ctx.fillText(ch, x, y + asc + oy);
     }
     ctx.globalAlpha = 1;
-    if (t > 2.5) decoded = true;
+  }
+
+  /* ---- headlines, carved from finer characters ---- */
+  function drawArt(t: number) {
+    if (!ctx || !arts.length) return;
+    const sy = window.scrollY;
+    ctx.font = DFONT;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    let style = "";
+    for (const A of arts) {
+      const top = A.dy0 - sy;
+      const left = A.el.getBoundingClientRect().left;
+      const S = A.shade;
+      if (top > H || top + S.rows * DLH < 0) continue;
+      if (A.seen < 0) A.seen = t;
+      const age = t - A.seen;
+      for (let r = 0; r < S.rows; r++) {
+        const y = top + r * DLH + DLH / 2;
+        if (y < -DLH || y > H + DLH) continue;
+        for (let c = 0; c < S.cols; c++) {
+          const k = r * S.cols + c, v = S.v[k];
+          if (v < 0.08) continue;
+          const x = left + c * DCW;
+          // decode sweeps in left to right on first sight
+          const lock = 0.2 + c * 0.004 + hs(c, r) * 0.35;
+          const e = energy(x, y, t, 140);
+          const L = S.light[k];
+          let ch = SRAMP[Math.min(9, Math.max(1, Math.round(v * 9)))];
+          let fill = A.color, a = 0.35 + 0.65 * v;
+          if (age < lock) {
+            if (age < lock - 0.5) continue;
+            ch = CODE[Math.floor(t * 22 + c * 7 + r * 3) % CODE.length]; fill = ICE; a *= 0.6;
+          } else {
+            if (L > 0.2) { fill = WHITE; a = Math.min(1, a + 0.15); }
+            else if (L < -0.2) a *= 0.55;
+            if (e > 0.12) {
+              if (v > 0.6 && hs(c, r + Math.floor(t * 6)) < e * 0.35) ch = HEX[Math.floor(t * 10 + c * 3 + r * 7) % HEX.length];
+              fill = e > 0.5 ? WHITE : ICE;
+            }
+          }
+          const oy = e > 0 ? Math.sin(c * 0.3 - t * 9) * 1.6 * e : 0;
+          if (fill !== style) { ctx.fillStyle = fill; style = fill; }
+          ctx.globalAlpha = a;
+          ctx.fillText(ch, x, y + oy);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
   }
 
   /* ---- loop control ---- */
-  let raf = 0, running = false, visible = true, last = T0;
+  let raf = 0, running = false, last = T0;
   function frame() {
     const now = performance.now() / 1000, dt = Math.min(0.05, now - last);
     last = now;
-    step(now - T0, dt, true);
-    draw();
-    drawText(now - T0, dt);
+    const t = now - T0;
+    checkDrift(t);
+    step(t, dt, true);
+    drawAir();
+    drawArt(t);
+    drawText(t);
     raf = requestAnimationFrame(frame);
   }
   function stop() {
-    if (running) { cancelAnimationFrame(raf); running = false; window.__asciiLoops = Math.max(0, (window.__asciiLoops ?? 0) - 1); }
+    if (running) {
+      cancelAnimationFrame(raf);
+      running = false;
+      window.__asciiLoops = Math.max(0, (window.__asciiLoops ?? 0) - 1);
+    }
   }
   function still() {
     stop();
     maskDirty = true;
     step(14, 0, false);
-    draw();
+    drawAir();
   }
   function start() {
-    host.classList.toggle("live", !RM.matches);
-    if (RM.matches) { still(); return; }
-    if (running || !visible || document.hidden) return;
+    root.classList.toggle("live", !RM.matches);
+    if (RM.matches) { requestAnimationFrame(() => { collect(); still(); }); return; }
+    if (running || document.hidden) return;
     running = true;
     window.__asciiLoops = (window.__asciiLoops ?? 0) + 1;
     last = performance.now() / 1000;
+    // text turns transparent with .live — re-read positions once styles apply
+    requestAnimationFrame(() => collect());
     raf = requestAnimationFrame(frame);
   }
 
   let rz = 0;
+  const relayout = () => {
+    clearTimeout(rz);
+    rz = window.setTimeout(() => { collect(); if (RM.matches) still(); }, 150);
+  };
   const onResize = () => {
     clearTimeout(rz);
-    rz = window.setTimeout(() => { resize(); if (RM.matches) still(); }, 120);
+    rz = window.setTimeout(() => { resize(); if (RM.matches) still(); }, 150);
   };
-  const onScroll = () => { maskDirty = true; };
+  const onScroll = () => { if (RM.matches) still(); };
   const onVis = () => (document.hidden ? stop() : start());
-  const io = new IntersectionObserver(([en]) => {
-    visible = en.isIntersecting;
-    if (RM.matches) return;
-    if (visible) start(); else stop();
-  });
-  const ro = new ResizeObserver(onResize);
+  const ro = new ResizeObserver(relayout);
 
   resize();
-  io.observe(host);
-  ro.observe(host);
+  ro.observe(document.body);
+  window.addEventListener("resize", onResize);
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("pointermove", onMove, { passive: true });
   window.addEventListener("pointerdown", onDown, { passive: true });
-  document.documentElement.addEventListener("pointerleave", onLeave);
+  root.addEventListener("pointerleave", onLeave);
   window.addEventListener("blur", onLeave);
   document.addEventListener("visibilitychange", onVis);
   RM.addEventListener("change", start);
-  document.fonts?.ready.then(() => { buildAtlas(); readText(); if (RM.matches) still(); });
+  document.fonts?.ready.then(() => { buildAtlas(); collect(); if (RM.matches) still(); });
   start();
 
   return () => {
     stop();
     clearTimeout(rz);
-    io.disconnect();
     ro.disconnect();
+    window.removeEventListener("resize", onResize);
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("pointermove", onMove);
     window.removeEventListener("pointerdown", onDown);
-    document.documentElement.removeEventListener("pointerleave", onLeave);
+    root.removeEventListener("pointerleave", onLeave);
     window.removeEventListener("blur", onLeave);
     document.removeEventListener("visibilitychange", onVis);
     RM.removeEventListener("change", start);
-    host.classList.remove("live");
+    root.classList.remove("live");
   };
 }

@@ -13,7 +13,7 @@ const CELLS = [
  *  (CLAUDE.md §7), drawn in characters with "o" rivets for corners. */
 export function Nameplate() {
   return (
-    <section aria-label="Credentials" className="page pb-[clamp(64px,9vh,110px)]">
+    <section aria-label="Credentials" className="page pb-[clamp(32px,5vh,60px)]">
       <AsciiFrame
         data-reveal
         style={revealDelay(320)}

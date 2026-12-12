@@ -13,7 +13,7 @@ export function SiteFooter() {
   ].filter(Boolean) as { label: string; href: string; external: boolean }[];
 
   return (
-    <footer className="rule-t mt-[clamp(48px,8vh,90px)]">
+    <footer className="rule-t mt-[clamp(24px,4vh,48px)]">
       <div className="page flex flex-col gap-4 pb-14 pt-10">
         <div className="flex flex-wrap items-baseline justify-between gap-6">
           <span className="t-label text-dim">(c) THEARFT</span>

@@ -1,22 +1,23 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { runField } from "@/components/ascii/field-engine";
 
-/** The live ASCII background of its positioned parent. Decorative. */
+/** The live ASCII layer over every page. Decorative; never takes the pointer. */
 export function AsciiField() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const pathname = usePathname();
   useEffect(() => {
     const cv = ref.current;
-    const host = cv?.parentElement;
-    if (!cv || !host) return;
-    return runField(cv, host);
-  }, []);
+    if (!cv) return;
+    return runField(cv);
+  }, [pathname]);
   return (
     <canvas
       ref={ref}
       aria-hidden
-      className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
+      className="pointer-events-none fixed inset-0 z-[60] h-full w-full"
     />
   );
 }

@@ -24,15 +24,18 @@ export function DotMatrix({
   as: Tag = "h1",
   className = "",
   live,
+  size = "md",
 }: {
   blocks: DotBlock[];
   as?: "h1" | "h2" | "p";
   className?: string;
   /** Marks the art for the live hero field to redraw with effects. */
   live?: boolean;
+  /** "sm" = 4×7px cells, for a headline that shares its row with a photo. */
+  size?: "md" | "sm";
 }) {
   return (
-    <Tag className={`dm ${className}`}>
+    <Tag className={`dm ${size === "sm" ? "dm--sm" : ""} ${className}`}>
       <span className="sr-only">{blocks.map((b) => b.text).join(" ")}</span>
       <span aria-hidden data-clear data-dm-live={live ? "" : undefined} className="dm-art">
         {VARIANT_COLS.map((cols, v) => (

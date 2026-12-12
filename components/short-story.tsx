@@ -8,12 +8,12 @@ export function ShortStory() {
   return (
     <section
       id="story"
-      className="page scroll-mt-20 pb-[clamp(72px,10vh,120px)]"
+      className="page scroll-mt-20 pb-[clamp(40px,6vh,72px)]"
     >
       <SectionHeading
         label="THE SHORT STORY"
         index="01"
-        className="mb-[clamp(36px,5vh,56px)]"
+        className="mb-[clamp(20px,3vh,32px)]"
       />
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,400px),1fr))] items-start gap-[clamp(32px,5vw,68px)]">

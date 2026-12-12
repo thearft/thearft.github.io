@@ -237,9 +237,7 @@
       background-color 0.2s,
       color 0.2s;
   }
-  .a-btn::before,
-  .a-btn::after {
-    content: "+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------";
+  .a-btn > .edge {
     position: absolute;
     left: 0;
     right: 0;
@@ -247,12 +245,14 @@
     overflow: hidden;
     white-space: nowrap;
     font: 400 13px / 1 var(--font-label);
+    letter-spacing: 0;
     color: var(--color-accent-2);
+    pointer-events: none;
   }
-  .a-btn::before {
+  .a-btn > .edge.top {
     top: -0.5em;
   }
-  .a-btn::after {
+  .a-btn > .edge.bot {
     bottom: -0.5em;
   }
   .a-btn > .pipe {
@@ -267,9 +267,7 @@
     background: var(--color-accent);
     color: var(--color-on-accent);
   }
-  .a-btn--solid::before,
-  .a-btn--solid::after,
-  .a-btn--solid > .pipe {
+  .a-btn--solid > .edge {
     color: var(--color-accent);
   }
   .a-btn--solid > .pipe {
@@ -360,8 +358,93 @@
       display: flex;
     }
   }
-  .live .dm-art {
+  /* Smaller cells (4×7px) for headlines that share their row with a photo. */
+  .dm--sm .dm-art pre {
+    font-size: 6.667px;
+    line-height: 7px;
+  }
+  .dm--sm .dm-v {
+    display: none !important;
+  }
+  @container (max-width: 351.98px) {
+    .dm--sm .dm-v[data-v="0"] {
+      display: flex !important;
+    }
+  }
+  @container (min-width: 352px) and (max-width: 479.98px) {
+    .dm--sm .dm-v[data-v="1"] {
+      display: flex !important;
+    }
+  }
+  @container (min-width: 480px) and (max-width: 639.98px) {
+    .dm--sm .dm-v[data-v="2"] {
+      display: flex !important;
+    }
+  }
+  @container (min-width: 640px) and (max-width: 799.98px) {
+    .dm--sm .dm-v[data-v="3"] {
+      display: flex !important;
+    }
+  }
+  @container (min-width: 800px) and (max-width: 1007.98px) {
+    .dm--sm .dm-v[data-v="4"] {
+      display: flex !important;
+    }
+  }
+  @container (min-width: 1008px) {
+    .dm--sm .dm-v[data-v="5"] {
+      display: flex !important;
+    }
+  }
+
+  /* ——— html.live: the canvas draws the text ———
+     The DOM text stays for selection, search and screen readers, but its
+     glyphs are transparent; the field redraws every character in place. */
+  html.live .dm-art {
     visibility: hidden;
+  }
+  html.live body {
+    -webkit-text-fill-color: transparent;
+  }
+  html.live [data-noflow],
+  html.live [data-noflow] * {
+    -webkit-text-fill-color: currentColor;
+  }
+  html.live [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  /* Button edges are absolutely positioned 1em boxes; their measured glyph
+     boxes come out ~9px above where the browser paints them, so nudge them
+     for the canvas (measured against the reduced-motion DOM rendering). */
+  html.live .a-btn > .edge.top {
+    top: calc(-0.5em + 9px);
+  }
+  html.live .a-btn > .edge.bot {
+    bottom: calc(-0.5em - 5px);
+  }
+  /* High-contrast modes: the real text shows, the canvas steps aside. */
+  @media (forced-colors: active) {
+    html.live body,
+    html.live [data-noflow] {
+      -webkit-text-fill-color: initial;
+    }
+    html.live .dm-art {
+      visibility: visible;
+    }
+    canvas[aria-hidden] {
+      display: none;
+    }
+  }
+  /* Hover can't recolour canvas glyphs, so it lights the box instead. */
+  html.live a:not(.a-btn--solid):hover,
+  html.live a:not(.a-btn--solid):focus-visible {
+    background-color: rgba(169, 216, 230, 0.14) !important;
+  }
+  html.live .a-btn--solid:hover,
+  html.live .a-btn--solid:focus-visible {
+    background-color: var(--color-accent-hi);
   }
 
   /* Inner pages: a faint, still field of characters. No loop, no canvas. */

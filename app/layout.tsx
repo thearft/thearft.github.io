@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Newsreader } from "next/font/google";
+import { AsciiField } from "@/components/ascii/field";
 import { RevealManager } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
@@ -77,6 +78,7 @@ export default function RootLayout({
         <main id="main">{children}</main>
         <SiteFooter />
         <RevealManager />
+        <AsciiField />
       </body>
     </html>
   );

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+const EDGE = "+" + "-".repeat(160);
+
 /** "[ READ THE FULL STORY ] -->" */
 export const arrowLink = "a-link";
 
@@ -27,6 +29,8 @@ export function Cta({
 }: CtaProps) {
   const inner = (
     <>
+      <span aria-hidden className="edge top">{EDGE}</span>
+      <span aria-hidden className="edge bot">{EDGE}</span>
       <span aria-hidden className="pipe">
         |
       </span>

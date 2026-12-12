@@ -22,11 +22,11 @@ const PILLARS = [
 
 export function Values() {
   return (
-    <section id="values" className="page scroll-mt-14 py-[clamp(72px,10vh,120px)]">
+    <section id="values" className="page scroll-mt-14 py-[clamp(40px,6vh,72px)]">
       <SectionHeading
         label="WHAT I RUN ON"
         index="03"
-        className="mb-[clamp(40px,6vh,64px)]"
+        className="mb-[clamp(22px,3.4vh,36px)]"
       />
 
       {/* Translation confirmed by Arafat 2026-07-03 (CLAUDE.md §2.4) — do not
@@ -37,7 +37,7 @@ export function Values() {
         className="mx-auto max-w-[840px]"
         bodyClassName="px-[clamp(20px,4vw,48px)] py-[clamp(24px,4vw,40px)]"
       >
-      <figure className="text-center">
+      <figure data-noflow data-solid className="text-center">
         <blockquote className="text-pretty font-quote text-[clamp(21px,2.5vw,31px)] font-light italic leading-[1.5] text-quote">
           <span aria-hidden className="text-accent-2">
             “
@@ -54,7 +54,7 @@ export function Values() {
       </figure>
       </AsciiFrame>
 
-      <div className="mt-[clamp(48px,7vh,76px)] grid grid-cols-[repeat(auto-fit,minmax(min(100%,270px),1fr))] gap-[clamp(18px,4vw,48px)]">
+      <div className="mt-[clamp(26px,4vh,44px)] grid grid-cols-[repeat(auto-fit,minmax(min(100%,270px),1fr))] gap-[clamp(18px,4vw,48px)]">
         {PILLARS.map((pillar, i) => (
           <AsciiFrame
             key={pillar.name}
