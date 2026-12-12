@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 const EDGE = "+" + "-".repeat(160);
+const EDGE2 = "+" + "=".repeat(160);
 
 /** "[ READ THE FULL STORY ] -->" */
 export const arrowLink = "a-link";
@@ -17,7 +18,7 @@ type CtaProps = {
 
 /**
  * The doors, and every other call to action — drawn in characters.
- * Solid ice for the priority door, outlined for the second, so
+ * Double-edged ice for the priority door, outlined for the second, so
  * "suppliers first" holds (CLAUDE.md §1).
  */
 export function Cta({
@@ -29,8 +30,8 @@ export function Cta({
 }: CtaProps) {
   const inner = (
     <>
-      <span aria-hidden className="edge top">{EDGE}</span>
-      <span aria-hidden className="edge bot">{EDGE}</span>
+      <span aria-hidden className="edge top">{variant === "primary" ? EDGE2 : EDGE}</span>
+      <span aria-hidden className="edge bot">{variant === "primary" ? EDGE2 : EDGE}</span>
       <span aria-hidden className="pipe">
         |
       </span>

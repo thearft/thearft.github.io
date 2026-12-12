@@ -263,20 +263,22 @@
     letter-spacing: var(--tracking-label);
     color: var(--color-accent-2);
   }
+  /* Priority door: double "=" edges, ice type on a faint ice glow —
+     drawn in characters like everything else, still the loudest door. */
   .a-btn--solid {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+    background: rgba(169, 216, 230, 0.1);
+    color: var(--color-accent);
+    font-weight: 600;
   }
   .a-btn--solid > .edge {
     color: var(--color-accent);
   }
   .a-btn--solid > .pipe {
-    color: var(--color-on-accent);
-    opacity: 0.55;
+    color: var(--color-accent);
   }
   .a-btn--solid > .kick {
-    color: var(--color-on-accent);
-    opacity: 0.75;
+    color: var(--color-accent);
+    opacity: 0.8;
   }
   .a-btn:hover,
   .a-btn:focus-visible {
@@ -444,7 +446,7 @@
   }
   html.live .a-btn--solid:hover,
   html.live .a-btn--solid:focus-visible {
-    background-color: var(--color-accent-hi);
+    background-color: rgba(169, 216, 230, 0.24);
   }
 
   /* Inner pages: a faint, still field of characters. No loop, no canvas. */
