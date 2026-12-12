@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "lint": "eslint .",
-    "handoff": "npm run build && python3 scripts/build-handoff.py"
+    "handoff": "npm run build && python3 scripts/build-handoff.py",
+    "test": "node --test lib/ascii/*.test.ts"
   },
   "dependencies": {
     "next": "^15.3.0",
