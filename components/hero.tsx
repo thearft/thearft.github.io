@@ -1,5 +1,4 @@
 import { AsciiFrame } from "@/components/ascii/frame";
-import { DotMatrix } from "@/components/ascii/dot-matrix";
 import { Cta } from "@/components/cta";
 import { ImageSlot } from "@/components/image-slot";
 
@@ -18,16 +17,13 @@ export function Hero() {
 
       <div className="grid items-start gap-x-[clamp(28px,4vw,64px)] gap-y-8 min-[900px]:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col items-start gap-[clamp(16px,2.6vh,26px)]">
-          <DotMatrix
-            live
-            size="sm"
-            className="w-full"
-            blocks={[
-              { text: "Most people leave home to chase opportunity.", tone: "muted" },
-              { text: "I studied AI in Melbourne to", tone: "fg" },
-              { text: "bring it back.", tone: "ice", scale: 2, bold: false },
-            ]}
-          />
+          <h1 className="font-semibold uppercase leading-[1.08] tracking-[-0.01em] text-[clamp(26px,3.6vw,52px)]">
+            <span className="block text-muted text-[0.62em] leading-[1.3]">
+              Most people leave home to chase opportunity.
+            </span>
+            <span className="block text-fg">I studied AI in Melbourne to</span>
+            <span className="block text-accent text-[1.5em]">bring it back.</span>
+          </h1>
           <p data-reveal className="t-body max-w-[60ch] text-body">
             I lead Al-Amin Trading Organization’s expansion into direct imports,
             and I build the software that runs the company — a quoting bot, a
