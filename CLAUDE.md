@@ -182,16 +182,15 @@ and detail.
 - Text: warm off-white; muted steel gray for secondary text
 Ice + copper on cold charcoal is the palette story: refrigerant and pipework.
 
-**Anti-cliché guardrails (hard):** no pure-black background with a single acid-green
-or vermilion accent; no cream-and-terracotta template; no glassmorphism cards, no
-particle backgrounds, no gradient-mesh hero blobs. If a choice would appear on any
-generic AI-generated portfolio, it is wrong for this one.
+**Anti-cliché guardrails (hard):** no glassmorphism cards, no gradient-mesh hero
+blobs, no cream-and-terracotta template. The ASCII skin's live character field is a
+deliberate, Arafat-approved signature (2026-12-12) — not a generic particle
+background — and it lives only in the home hero.
 
-**Typography:** carries the personality. A characterful display face used with
-restraint + a clean modern body sans + a mono for data/labels. Candidate direction
-(propose alternatives if better): display **Newsreader** or **Instrument Serif**,
-body **Inter** or **Geist**, mono **Geist Mono** or **IBM Plex Mono**, via `next/font`.
-Set a real type scale; oversized display type is welcome in the hero.
+**Typography:** IBM Plex Mono carries the whole site. Page headlines are dot-matrix
+lettering drawn in `#` characters (`components/ascii/dot-matrix.tsx`), with the real
+words underneath for screen readers and search. The hadith stays real type in
+**Newsreader** — never drawn in characters. Fonts via `next/font`.
 
 **Signature element (the one memorable thing):** render the "receipts strip" as a
 stamped equipment **nameplate** — like the rating plate on a compressor: mono type,
@@ -214,26 +213,15 @@ fully. If an animation would make the site feel AI-generated, cut it.
 **If arriving via a Claude Design handoff bundle:** treat the bundle as the visual
 direction; this file still governs content, rules, copy, and stack.
 
-**Three skins (current direction, approved 2026-08-30).** The site ships three
-visual skins behind one switcher — a corner "peel" bottom-right, plus keys 1/2/3:
-
-1. **INSTRUMENT** — the default, and the one suppliers land on. The direction
-   described above: ice + copper on cold charcoal. The guardrails in this section
-   govern *this* skin.
-2. **CYBER** — terminal/HUD; cyan + magenta on near-black, grid and scanlines.
-3. **PIXEL** — 16-bit shopfront; cream + orange, 3px slabs, hard shadows.
-
-CYBER and PIXEL are deliberate, Arafat-commissioned alternates, not drift — do not
-"correct" them toward the INSTRUMENT guardrails. What still binds all three: the
-section order, suppliers-first doors, approved copy verbatim, Arafat's photographs
-only, and WCAG AA. Full spec in `docs/design/README.md`.
-
-Source of truth: `docs/design/thearft-three-skins.dc.html`, imported via the
-claude_design MCP (https://api.anthropic.com/v1/design/mcp, auth via /design-login)
-from https://claude.ai/design/p/d3f7f426-6296-4ec8-829d-980577d763da?file=thearft+-+Three+Skins.dc.html
-
-The earlier single-skin handoff (project `cb7eeb27`, `thearft-homepage.dc.html`) is
-superseded; INSTRUMENT is its descendant.
+**One skin: ASCII (approved 2026-12-12).** The site is drawn in characters —
+frames, rules, buttons, nav, the rating plate — over ice + copper on cold charcoal.
+Arafat's photographs are the only non-character element, shown inside ASCII frames.
+The home hero runs a live, cursor-reactive character field (cold air, a small neural
+network, code that freezes where the cursor rests); inner pages get a faint still
+texture. INSTRUMENT, CYBER, PIXEL and the switcher are retired. Still binding: the
+section order, suppliers-first doors (door 01 = solid ice), approved copy verbatim,
+Arafat's photographs only, WCAG AA, 360px, and full reduced-motion support (one still
+frame). Spec: `docs/superpowers/specs/2026-12-12-ascii-skin-design.md`.
 
 ---
 

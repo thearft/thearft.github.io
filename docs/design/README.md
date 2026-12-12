@@ -1,3 +1,5 @@
+> **Superseded (2026-12-12):** the site now ships one skin, ASCII — see `docs/superpowers/specs/2026-12-12-ascii-skin-design.md`. This document records the retired three-skin direction.
+
 # Design reference
 
 The site ships **three skins**. One set of semantic tokens, three sets of values;
