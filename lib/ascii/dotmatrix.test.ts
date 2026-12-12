@@ -44,3 +44,10 @@ test("bold drops before a word is hard-broken", () => {
   assert.equal(out.rows.length, 7, "should stay on one line");
   assert.ok(maxLen(out.rows) <= 88);
 });
+
+test("common punctuation and unknown letters stay visible", () => {
+  for (const ch of ["(", ")", "@", "%", "+", "é"]) {
+    const out = layoutDotMatrix(ch, 40, { scale: 1, bold: false });
+    assert.ok(out.rows.join("").includes("#"), `${ch} vanished`);
+  }
+});

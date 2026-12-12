@@ -2,7 +2,7 @@ import { layoutDotMatrix } from "@/lib/ascii/dotmatrix";
 
 /** Column counts the headline is pre-rendered at; matches .dm-v in globals.css
  *  (container widths 0 / 440 / 600 / 800 / 1000 / 1260px, 5px per column). */
-const VARIANT_COLS = [64, 88, 120, 160, 200, 252] as const;
+const VARIANT_COLS = [54, 88, 120, 160, 200, 252] as const;
 
 export type DotBlock = {
   text: string;

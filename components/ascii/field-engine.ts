@@ -142,11 +142,21 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
     heat = new Float32Array(N); mask = new Float32Array(N);
     buildAtlas();
     initNodes();
+    solidEls = solids();
     readText();
+    maskDirty = true;
+    linkedAt = -1;
   }
-  function buildMask() {
+  let solidEls: HTMLElement[] = [], maskAt = -1, maskDirty = true;
+  let textRects: DOMRect[] = [];
+  function buildMask(now: number) {
+    if (!maskDirty && now - maskAt < 0.2) return;
+    maskDirty = false;
+    maskAt = now;
+    hostRect = host.getBoundingClientRect();
+    textRects = TB.map((b) => b.el.getBoundingClientRect());
     mask.fill(1);
-    for (const el of solids()) {
+    for (const el of solidEls) {
       const r = el.getBoundingClientRect();
       if (r.width === 0) continue;
       const L = r.left - hostRect.left, T = r.top - hostRect.top;
@@ -186,10 +196,11 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
   /* ---- simulation ---- */
   let nextSpark = 1.5;
   const T0 = performance.now() / 1000;
+  let linkedAt = -1;
   function step(t: number, dt: number, live: boolean) {
-    buildMask();
-    const front = live ? t * 900 : 1e9;
     const now = t + T0;
+    buildMask(now);
+    const front = live ? t * 900 : 1e9;
     if (live && now - M.last > 0.05) { const k = Math.pow(0.85, dt * 60); M.vx *= k; M.vy *= k; }
     const dwell = M.in ? Math.max(0, now - M.moved - 0.15) : 0;
     const Rh = 26 + 150 * Math.min(dwell / 2.5, 1);
@@ -264,7 +275,7 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
       if (n.y > H + 30) n.y = -30;
       if (n.y < -30) n.y = H + 30;
     }
-    link();
+    if (!live || t - linkedAt > 0.5) { link(); linkedAt = t; }
     if (live) {
       if (M.in) for (const n of nodes) if ((n.x - M.x) ** 2 + (n.y - M.y) ** 2 < 2500) fire(n, 1, t);
       for (const R of rings) {
@@ -327,11 +338,12 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
     const art = host.querySelector<HTMLElement>("[data-dm-live]");
     if (!art) { TB = []; cells = []; return; }
     const pres = [...art.querySelectorAll<HTMLElement>("pre")].filter((p) => p.getClientRects().length > 0);
-    const key = pres.map((p) => p.textContent).join("|");
+    const key = pres.map((p) => `${p.parentElement?.dataset.v}:${p.textContent}`).join("|");
     if (key === textKey) return;
     const replay = !textKey && !decoded;
     textKey = key;
     TB = pres.map((el) => ({ el, color: getComputedStyle(el).color }));
+    maskDirty = true;
     cells = [];
     pres.forEach((el, b) => {
       const lines = (el.textContent ?? "").split("\n");
@@ -353,11 +365,12 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
     ctx.font = TFONT;
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
-    const rects = TB.map((b) => b.el.getBoundingClientRect());
+    const rects = textRects;
     const ease = 1 - Math.exp(-dt * 12);
     let style = "";
     for (const C of cells) {
       const R = rects[C.b];
+      if (!R) continue;
       const x = R.left - hostRect.left + C.c * TCW;
       const y = R.top - hostRect.top + C.r * TLH + TLH / 2;
       if (t < C.lock - 0.45) continue;
@@ -398,18 +411,17 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
   function frame() {
     const now = performance.now() / 1000, dt = Math.min(0.05, now - last);
     last = now;
-    hostRect = host.getBoundingClientRect();
     step(now - T0, dt, true);
     draw();
     drawText(now - T0, dt);
     raf = requestAnimationFrame(frame);
   }
   function stop() {
-    if (running) { cancelAnimationFrame(raf); running = false; window.__asciiLoops = (window.__asciiLoops ?? 1) - 1; }
+    if (running) { cancelAnimationFrame(raf); running = false; window.__asciiLoops = Math.max(0, (window.__asciiLoops ?? 0) - 1); }
   }
   function still() {
     stop();
-    hostRect = host.getBoundingClientRect();
+    maskDirty = true;
     step(14, 0, false);
     draw();
   }
@@ -428,9 +440,11 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
     clearTimeout(rz);
     rz = window.setTimeout(() => { resize(); if (RM.matches) still(); }, 120);
   };
+  const onScroll = () => { maskDirty = true; };
   const onVis = () => (document.hidden ? stop() : start());
   const io = new IntersectionObserver(([en]) => {
     visible = en.isIntersecting;
+    if (RM.matches) return;
     if (visible) start(); else stop();
   });
   const ro = new ResizeObserver(onResize);
@@ -438,6 +452,7 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
   resize();
   io.observe(host);
   ro.observe(host);
+  window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("pointermove", onMove, { passive: true });
   window.addEventListener("pointerdown", onDown, { passive: true });
   document.documentElement.addEventListener("pointerleave", onLeave);
@@ -452,6 +467,7 @@ export function runField(cv: HTMLCanvasElement, host: HTMLElement): () => void {
     clearTimeout(rz);
     io.disconnect();
     ro.disconnect();
+    window.removeEventListener("scroll", onScroll);
     window.removeEventListener("pointermove", onMove);
     window.removeEventListener("pointerdown", onDown);
     document.documentElement.removeEventListener("pointerleave", onLeave);

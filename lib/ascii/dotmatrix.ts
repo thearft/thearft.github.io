@@ -52,6 +52,11 @@ const F: Record<string, string> = {
   "?": "01110 10001 00001 00010 00100 00000 00100",
   "!": "1 1 1 1 1 0 1",
   ":": "0 1 1 0 1 1 0",
+  "(": "01 10 10 10 10 10 01",
+  ")": "10 01 01 01 01 01 10",
+  "+": "000 000 010 111 010 000 000",
+  "%": "11001 11010 00010 00100 01000 01011 10011",
+  "@": "01110 10001 10111 10101 10111 10000 01111",
   " ": "00 00 00 00 00 00 00",
 };
 
@@ -61,7 +66,8 @@ const ALIAS: Record<string, string> = {
   "—": "-", "–": "-",
 };
 
-const UNKNOWN = "000 000 000 000 000 000 000";
+/** Anything outside the font shows as a solid block, never a silent gap. */
+const UNKNOWN = "111 111 111 111 111 111 111";
 
 export const FONT: Record<string, string[]> = Object.fromEntries(
   Object.entries(F).map(([k, v]) => [k, v.split(" ")]),
